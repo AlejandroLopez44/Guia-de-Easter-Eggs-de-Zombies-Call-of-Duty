@@ -227,22 +227,22 @@ export const ORIGINS_MAP_CONFIG = {
         { x1: 766, y1: 250, x2: 824, y2: 250, stroke: '#64748b', dash: '4 3' }
       ],
 
-      // 11 Huellas Gigantes de los 3 Robots (Thor, Odin y Freya)
+      // 11 Huellas Gigantes de los 3 Robots (Thor, Odin y Freya) con resaltado declarativo
       footprints: [
         // Thor (Derecha)
-        { x: 682, y: 284, w: 34, h: 66 },
-        { x: 742, y: 424, w: 28, h: 52 },
+        { x: 682, y: 284, w: 34, h: 66, highlightOnCategory: 'robotsTank' },
+        { x: 742, y: 424, w: 28, h: 52, highlightOnCategory: 'robotsTank' },
         // Odin (Centro)
-        { x: 408, y: 28, w: 28, h: 52 },
-        { x: 492, y: 98, w: 30, h: 62 },
-        { x: 408, y: 152, w: 28, h: 58 },
-        { x: 504, y: 274, w: 32, h: 68 },
-        { x: 414, y: 342, w: 30, h: 62 },
-        { x: 498, y: 414, w: 34, h: 70 },
-        { x: 412, y: 484, w: 30, h: 62 },
+        { x: 408, y: 28, w: 28, h: 52, highlightOnCategory: 'robotsTank' },
+        { x: 492, y: 98, w: 30, h: 62, highlightOnCategory: 'robotsTank' },
+        { x: 408, y: 152, w: 28, h: 58, highlightOnCategory: 'robotsTank' },
+        { x: 504, y: 274, w: 32, h: 68, highlightOnCategory: 'robotsTank' },
+        { x: 414, y: 342, w: 30, h: 62, highlightOnCategory: 'robotsTank' },
+        { x: 498, y: 414, w: 34, h: 70, highlightOnCategory: 'robotsTank' },
+        { x: 412, y: 484, w: 30, h: 62, highlightOnCategory: 'robotsTank' },
         // Freya (Izquierda)
-        { x: 272, y: 258, w: 30, h: 66 },
-        { x: 166, y: 312, w: 28, h: 60 }
+        { x: 272, y: 258, w: 30, h: 66, highlightOnCategory: 'robotsTank' },
+        { x: 166, y: 312, w: 28, h: 60, highlightOnCategory: 'robotsTank' }
       ],
 
       // Etiquetas arquitectónicas ordenadas sin superponerse con pines

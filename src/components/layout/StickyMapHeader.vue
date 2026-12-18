@@ -75,9 +75,9 @@ function handleTabClick(tabId) {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#08090c]/95 backdrop-blur-md shadow-xl shadow-black/60">
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/95 backdrop-blur-md shadow-xl shadow-black/60">
     <!-- Línea superior naranja sutil HUD BO3 -->
-    <div class="h-0.5 w-full bg-gradient-to-r from-[#ff6a00] via-[#ff8c1a]/70 to-transparent" />
+    <div class="h-0.5 w-full bg-gradient-to-r from-bo3 via-bo3-hover/70 to-transparent" />
 
     <div class="max-w-7xl mx-auto px-3 sm:px-5 pt-2.5 pb-2">
       <!-- Fila 1: Hub + Mapa & Progreso Global + Jugadores + Utilidades -->
@@ -87,9 +87,9 @@ function handleTabClick(tabId) {
           <RouterLink
             to="/"
             title="Volver al Aether Tactical Hub"
-            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-display font-bold uppercase tracking-wider bg-bunker hover:bg-bunkerHover text-neutral-300 hover:text-[#ffb347] border border-white/10 hover:border-[#ff6a00]/55 transition shrink-0"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-display font-bold uppercase tracking-wider bg-bunker hover:bg-bunkerHover text-neutral-300 hover:text-bo3-light border border-white/10 hover:border-bo3/55 transition shrink-0"
           >
-            <ArrowLeft class="w-4 h-4 text-[#ff8c1a]" />
+            <ArrowLeft class="w-4 h-4 text-bo3-hover" />
             <span class="hidden sm:inline">Hub</span>
           </RouterLink>
 
@@ -99,11 +99,11 @@ function handleTabClick(tabId) {
                 <h1 class="text-sm sm:text-base font-display font-bold tracking-wider text-white uppercase truncate">
                   {{ mapMeta?.name }}
                 </h1>
-                <span class="hidden md:inline-flex px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#ff6a00]/15 text-[#ffb347] border border-[#ff6a00]/40 truncate">
+                <span class="hidden md:inline-flex px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-bo3/15 text-bo3-light border border-bo3/40 truncate">
                   {{ mapMeta?.easterEggName }}
                 </span>
               </div>
-              <span class="text-xs font-mono font-bold text-[#ffb347] shrink-0">
+              <span class="text-xs font-mono font-bold text-bo3-light shrink-0">
                 {{ globalProgress.pct }}%
                 <span class="text-neutral-400 font-normal">({{ globalProgress.done }}/{{ globalProgress.total }})</span>
               </span>
@@ -115,7 +115,7 @@ function handleTabClick(tabId) {
                 class="h-full rounded-full transition-all duration-300"
                 :class="globalProgress.pct === 100
                   ? 'bg-emerald-500'
-                  : 'bg-gradient-to-r from-[#ff6a00] via-[#ff8c1a] to-[#ffb347]'"
+                  : 'bg-gradient-to-r from-bo3 via-bo3-hover to-bo3-light'"
                 :style="{ width: `${globalProgress.pct}%` }"
               />
             </div>
@@ -133,7 +133,7 @@ function handleTabClick(tabId) {
                 type="button"
                 class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition"
                 :class="state.playerCount === n
-                  ? 'bg-[#ff6a00]/20 text-[#ffb347] border border-[#ff6a00]/55'
+                  ? 'bg-bo3/20 text-bo3-light border border-bo3/55'
                   : 'text-neutral-400 hover:text-white'"
                 @click="setPlayerCount(n)"
               >
@@ -167,11 +167,11 @@ function handleTabClick(tabId) {
           <!-- Botón desplegable de Jugadores para pantallas < XL -->
           <button
             type="button"
-            class="xl:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bunker hover:bg-bunkerHover text-neutral-200 border border-white/10 hover:border-[#ff6a00]/50 transition"
+            class="xl:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bunker hover:bg-bunkerHover text-neutral-200 border border-white/10 hover:border-bo3/50 transition"
             @click="showPlayersDrawer = !showPlayersDrawer"
           >
-            <Users class="w-3.5 h-3.5 text-[#ff8c1a]" />
-            <span class="font-mono font-bold text-[#ffb347]">{{ state.playerCount }}J</span>
+            <Users class="w-3.5 h-3.5 text-bo3-hover" />
+            <span class="font-mono font-bold text-bo3-light">{{ state.playerCount }}J</span>
             <span class="hidden sm:inline text-neutral-400">Escuadra</span>
           </button>
 
@@ -182,10 +182,10 @@ function handleTabClick(tabId) {
           <button
             type="button"
             title="Exportar o importar progreso (Sincronización Dúo/PC)"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bunker hover:bg-bunkerHover text-neutral-300 hover:text-[#ffb347] border border-white/10 hover:border-[#ff6a00]/50 transition active:scale-95"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bunker hover:bg-bunkerHover text-neutral-300 hover:text-bo3-light border border-white/10 hover:border-bo3/50 transition active:scale-95"
             @click="showSyncModal = true"
           >
-            <Share2 class="w-3.5 h-3.5 text-[#ff8c1a]" />
+            <Share2 class="w-3.5 h-3.5 text-bo3-hover" />
             <span class="hidden sm:inline">Sync</span>
           </button>
 
@@ -214,7 +214,7 @@ function handleTabClick(tabId) {
             type="button"
             class="px-2.5 py-1 rounded-md text-xs font-mono font-bold transition"
             :class="state.playerCount === n
-              ? 'bg-[#ff6a00]/20 text-[#ffb347] border border-[#ff6a00]/55'
+              ? 'bg-bo3/20 text-bo3-light border border-bo3/55'
               : 'text-neutral-400 hover:text-white'"
             @click="setPlayerCount(n)"
           >
@@ -251,11 +251,11 @@ function handleTabClick(tabId) {
           type="button"
           class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition active:scale-95"
           :class="activeTab === tab.id
-            ? 'bg-[#ff6a00]/18 text-[#ffb347] border-[#ff6a00]/65 shadow-[0_0_16px_-4px_rgba(255,106,0,0.35)]'
+            ? 'bg-bo3/20 text-bo3-light border-bo3/65 shadow-[0_0_16px_-4px_rgb(var(--bo3-rgb)/0.35)]'
             : 'bg-bunker/90 text-neutral-400 border-white/10 hover:text-white hover:border-white/25'"
           @click="handleTabClick(tab.id)"
         >
-          <component :is="tab.iconComp" class="w-4 h-4 shrink-0" :class="activeTab === tab.id ? 'text-[#ff8c1a]' : ''" />
+          <component :is="tab.iconComp" class="w-4 h-4 shrink-0" :class="activeTab === tab.id ? 'text-bo3-hover' : ''" />
           <span>{{ tab.label }}</span>
           <span
             v-if="tab.progress"
@@ -263,7 +263,7 @@ function handleTabClick(tabId) {
             :class="tab.progress.done === tab.progress.total
               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
               : activeTab === tab.id
-                ? 'bg-black/60 text-[#ffb347] border border-[#ff6a00]/40'
+                ? 'bg-black/60 text-bo3-light border border-bo3/40'
                 : 'bg-obsidian text-neutral-300 border border-white/10'"
           >
             {{ tab.progress.done }}/{{ tab.progress.total }}

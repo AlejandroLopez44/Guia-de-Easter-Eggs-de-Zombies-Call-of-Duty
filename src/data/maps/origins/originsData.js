@@ -1,6 +1,6 @@
 // ============================================================================
 // ORIGINS (EXCAVATION SITE 64 — FRANCIA, 1918)
-// Fuente de verdad 100% fiel a reference/origins_centro_t_ctico_d_o_bo3_zombies.html
+// Datos tácticos de ruta, generadores, armables, bastones, puzzles y Easter Egg
 // ============================================================================
 
 export const ORIGINS_TABS = [
@@ -71,16 +71,8 @@ export const ORIGINS_DEFAULT_EXTRA_STATE = {
     fireCauldrons: 0,
     excavationColor: 'ice'
   },
-  mapLayers: {
-    generators: true,
-    robots: true,
-    panels: false,
-    boxesWind: false,
-    tank: false
-  },
   mapCategory: 'shield',
   mapLevel: 'surface',
-  selectedMapPoint: 'm_g1',
   openGuides: {
     g1: true,
     g2: false,
@@ -399,48 +391,6 @@ export const ORIGINS_EE_LATER_STEPS = [
     title: 'Libertad (Freedom) — FINAL',
     desc: 'Cuando el haz de luz aparezca en el centro del Crazy Place, despliega el Dron de Maxis para que suba por el portal. Luego ambos jugadores interactúan con el portal para la cinemática final.'
   }
-]
-
-// Capas y Puntos del Mapa Táctico SVG (500 x 500)
-export const ORIGINS_MAP_LAYERS = [
-  { key: 'generators', label: 'Generadores 1–6', color: '#22d3ee' },
-  { key: 'robots', label: 'Rutas Robots', color: '#d4a359' },
-  { key: 'panels', label: '7 Paneles Rayo', color: '#a855f7' },
-  { key: 'boxesWind', label: 'Cajas + Bolas Viento', color: '#eab308' },
-  { key: 'tank', label: 'Tanque y 3 Saltos', color: '#f97316' }
-]
-
-export const ORIGINS_MAP_POINTS = [
-  // Generadores
-  { id: 'm_g1', layer: 'generators', x: 250, y: 450, color: '#22d3ee', short: 'G1', title: 'Generador 1 — Spawn (Quick Revive)', desc: 'Zona inicial. Aquí están las 2 Palas, el Cerebro del Dron de Maxis (sobre la mesa) y el Panel Eléctrico de Spawn (← 9:00).' },
-  { id: 'm_g2', layer: 'generators', x: 110, y: 370, color: '#22d3ee', short: 'G2', title: 'Generador 2 — Estación del Tanque', desc: 'Aquí recoges la Tablilla de los G-Strikes, encuentras el Disco de Hielo y el Panel Eléctrico del búnker (↓ 6:00).' },
-  { id: 'm_g3', layer: 'generators', x: 390, y: 370, color: '#22d3ee', short: 'G3', title: 'Generador 3 — Speed Cola / Túnel Fuego', desc: 'Zona derecha del inicio. Pieza del Escudo y entrada al túnel del Crazy Place (Fuego).' },
-  { id: 'm_g4', layer: 'generators', x: 115, y: 215, color: '#22d3ee', short: 'G4', title: 'Generador 4 — Juggernog / Túnel Viento', desc: 'Disco de Rayo, 1ra Caja de Almas, Bola Humeante de Viento #1 y Panel Eléctrico (↑ 12:00).' },
-  { id: 'm_g5', layer: 'generators', x: 385, y: 215, color: '#22d3ee', short: 'G5', title: 'Generador 5 — Stamin-Up / Túnel Rayo', desc: 'Disco de Viento, 2da Caja de Almas, Bola Humeante de Viento #3, Panel Eléctrico (↓ 6:00) y el Sello de Rain Fire (detrás).' },
-  { id: 'm_g6', layer: 'generators', x: 250, y: 65, color: '#22d3ee', short: 'G6', title: 'Generador 6 — Iglesia / Túnel Hielo', desc: 'Al encenderlo suelta una pieza del Bastón de Fuego. Arriba está la pila de agua bendita y los símbolos de Fuego; abajo las 7 antorchas y el Tanque.' },
-
-  // Paneles eléctricos del Rayo
-  { id: 'm_lp1', layer: 'panels', x: 405, y: 235, color: '#a855f7', short: '↓', title: 'Panel Rayo #1 — Gen 5', desc: 'Junto a Stamin-Up / Gen 5. Girar el dial apuntando hacia ABAJO (6:00 ↓).' },
-  { id: 'm_lp2', layer: 'panels', x: 220, y: 95, color: '#a855f7', short: '→', title: 'Panel Rayo #2 — Iglesia Abajo', desc: 'Detrás de la estación del tanque dentro de la Iglesia. Girar a la DERECHA (3:00 →).' },
-  { id: 'm_lp3', layer: 'panels', x: 280, y: 80, color: '#a855f7', short: '↑', title: 'Panel Rayo #3 — Iglesia Arriba', desc: 'Junto a las escaleras de la planta alta. Girar hacia ARRIBA (12:00 ↑).' },
-  { id: 'm_lp4', layer: 'panels', x: 90, y: 235, color: '#a855f7', short: '↑', title: 'Panel Rayo #4 — Gen 4 (Túnel Viento)', desc: 'En la bajada hacia el túnel de Viento. Girar hacia ARRIBA (12:00 ↑).' },
-  { id: 'm_lp5', layer: 'panels', x: 225, y: 430, color: '#a855f7', short: '←', title: 'Panel Rayo #5 — Spawn', desc: 'Planta baja de la sala inicial. Girar hacia la IZQUIERDA (9:00 ←).' },
-  { id: 'm_lp6', layer: 'panels', x: 90, y: 350, color: '#a855f7', short: '↓', title: 'Panel Rayo #6 — Búnker Gen 2', desc: 'Dentro de la Estación del Tanque (Gen 2). Girar hacia ABAJO (6:00 ↓).' },
-  { id: 'm_lp7', layer: 'panels', x: 275, y: 200, color: '#a855f7', short: '↑', title: 'Panel Rayo #7 — Excavación', desc: 'En la rampa de la Excavación mirando hacia la Iglesia. Girar hacia ARRIBA (12:00 ↑).' },
-
-  // Cajas de almas + Bolas de viento
-  { id: 'm_b1', layer: 'boxesWind', x: 145, y: 245, color: '#38bdf8', short: 'C1', title: 'Caja de Almas #1 — Gen 4', desc: 'Junto a Juggernog. ¡Cuidado con la pisada de Odin! Llénala entre pisadas.' },
-  { id: 'm_b2', layer: 'boxesWind', x: 355, y: 245, color: '#38bdf8', short: 'C2', title: 'Caja de Almas #2 — Gen 5', desc: 'Cerca de Stamin-Up. También en la ruta de Odin.' },
-  { id: 'm_b3', layer: 'boxesWind', x: 210, y: 120, color: '#38bdf8', short: 'C3', title: 'Caja de Almas #3 — Iglesia', desc: 'Frente a la Iglesia en el barro. Cuidado con la pisada de Freya.' },
-  { id: 'm_b4', layer: 'boxesWind', x: 250, y: 270, color: '#38bdf8', short: 'C4', title: 'Caja de Almas #4 — Excavación', desc: 'En el lateral del montículo de Excavación. Zona más segura.' },
-  { id: 'm_w1', layer: 'boxesWind', x: 85, y: 190, color: '#eab308', short: 'V1', title: 'Bola Humeante #1 — Gen 4', desc: 'Dispara con Bastón de Viento hasta que el humo apunte al Pozo de Excavación (centro).' },
-  { id: 'm_w2', layer: 'boxesWind', x: 310, y: 110, color: '#eab308', short: 'V2', title: 'Bola Humeante #2 — Detrás de Iglesia', desc: 'Junto al camino de barro saliendo de la Iglesia. El humo debe apuntar hacia la Excavación.' },
-  { id: 'm_w3', layer: 'boxesWind', x: 415, y: 190, color: '#eab308', short: 'V3', title: 'Bola Humeante #3 — Gen 5', desc: 'Detrás de Stamin-Up. Apunta el humo directamente hacia la Excavación.' },
-
-  // Saltos del Tanque (Rayo)
-  { id: 'm_t1', layer: 'tank', x: 140, y: 295, color: '#f97316', short: 'S1', title: 'Salto del Rayo #1 (Iglesia → Gen 2)', desc: 'Viajando desde Iglesia hacia Gen 2, salta a la DERECHA sobre la pasarela de madera antes de llegar a la estación.' },
-  { id: 'm_t2', layer: 'tank', x: 295, y: 245, color: '#f97316', short: 'S2', title: 'Salto del Rayo #2 (Gen 2 → Iglesia)', desc: 'Viajando desde Gen 2 hacia Iglesia, salta a la IZQUIERDA hacia la plataforma de la Excavación.' },
-  { id: 'm_t3', layer: 'tank', x: 345, y: 145, color: '#f97316', short: 'S3', title: 'Salto del Rayo #3 (Gen 2 → Iglesia)', desc: 'Siguiendo hacia la Iglesia, salta a la DERECHA hacia la plataforma elevada justo antes de entrar a la Iglesia.' }
 ]
 
 // Guías rápidas de supervivencia

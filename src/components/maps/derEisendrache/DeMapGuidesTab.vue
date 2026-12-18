@@ -54,7 +54,7 @@ function toggleGuide(guideId) {
     <section class="space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm sm:text-base font-display font-bold uppercase tracking-wide text-white flex items-center gap-2">
-          <BookOpen class="w-4 h-4 text-[#ff8c1a]" />
+          <BookOpen class="w-4 h-4 text-bo3-hover" />
           <span>Guías de Estrategia y Supervivencia — Der Eisendrache</span>
         </h2>
         <span class="text-xs font-mono text-neutral-400">Solo / Dúo / Escuadra</span>
@@ -73,7 +73,7 @@ function toggleGuide(guideId) {
         >
           <span class="text-sm font-bold text-white">{{ guide.title }}</span>
           <ChevronDown
-            class="w-4 h-4 text-[#ff8c1a] shrink-0 transition-transform duration-200"
+            class="w-4 h-4 text-bo3-hover shrink-0 transition-transform duration-200"
             :class="state.extra.openGuides?.[guide.id] ? 'rotate-180' : ''"
           />
         </button>

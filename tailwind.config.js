@@ -18,12 +18,13 @@ export default {
         bunker: '#101217',
         bunkerHover: '#171b22',
         bo3: {
-          DEFAULT: '#ff6a00',
-          hover: '#ff8c1a',
-          light: '#ffb347'
+          DEFAULT: 'rgb(var(--bo3-rgb) / <alpha-value>)',
+          hover: 'rgb(var(--bo3-hover-rgb) / <alpha-value>)',
+          light: 'rgb(var(--bo3-light-rgb) / <alpha-value>)'
         },
         accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
-        accentSec: 'rgb(var(--accent-sec-rgb) / <alpha-value>)'
+        accentSec: 'rgb(var(--accent-sec-rgb) / <alpha-value>)',
+        mapSub: 'rgb(var(--map-subaccent-rgb) / <alpha-value>)'
       }
     }
   },

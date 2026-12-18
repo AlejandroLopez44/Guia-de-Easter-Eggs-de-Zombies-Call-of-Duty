@@ -1,7 +1,6 @@
 // ============================================================================
 // DER EISENDRACHE (CASTILLO GRIFFIN — AUSTRIA, 1945)
-// Fuente de verdad 100% fiel a reference/der_eisendrache_tracker_easter_egg_solo.html
-// + Pestaña completa de Mapa Topográfico 2D y Guías Tácticas
+// Datos tácticos de las 7 fases, Arco Eléctrico, herramientas, Jefe y guías
 // ============================================================================
 
 export const DE_TABS = [

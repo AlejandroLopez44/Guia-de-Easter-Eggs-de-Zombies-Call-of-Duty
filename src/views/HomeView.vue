@@ -33,7 +33,7 @@ function difficultyColor(level) {
     return 'bg-rose-500/15 text-rose-300 border-rose-500/35'
   }
   if (level.includes('Alta')) {
-    return 'bg-[#ff6a00]/15 text-[#ffb347] border-[#ff6a00]/40'
+    return 'bg-bo3/15 text-bo3-light border-bo3/40'
   }
   return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
 }
@@ -44,14 +44,14 @@ function difficultyColor(level) {
     <!-- Barra superior HUD oficial estilo Black Ops 3 -->
     <div class="border-b border-white/10 bg-[#050608]/95 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-        <div class="flex items-center gap-2 text-[#ffb347]">
-          <Radio class="w-3.5 h-3.5 animate-pulse text-[#ff6a00]" />
+        <div class="flex items-center gap-2 text-bo3-light">
+          <Radio class="w-3.5 h-3.5 animate-pulse text-bo3" />
           <span class="tracking-widest uppercase font-bold">CALL OF DUTY: BLACK OPS III // ZOMBIES TACTICAL HUD</span>
         </div>
         <div class="flex items-center gap-3 text-neutral-400">
           <span class="hidden sm:inline">GRUPO 935 • ARCHIVO KRONORIUM</span>
-          <span class="px-2 py-0.5 rounded bg-[#ff6a00]/15 text-[#ffb347] border border-[#ff6a00]/45 font-bold">
-            HUD v2.0
+          <span class="px-2 py-0.5 rounded bg-bo3/15 text-bo3-light border border-bo3/45 font-bold">
+            HUD v2.1
           </span>
         </div>
       </div>
@@ -61,19 +61,19 @@ function difficultyColor(level) {
       <!-- HERO TÁCTICO COMPACTO ESTILO MENÚ BO3 -->
       <section class="rounded-2xl tactical-panel-accent p-5 sm:p-7 relative overflow-hidden">
         <!-- Franja naranja superior estilo menú BO3 -->
-        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#ff6a00] via-[#ff8c1a] to-transparent" />
+        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-bo3 via-bo3-hover to-transparent" />
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <!-- Identidad y Resumen Global -->
           <div class="lg:col-span-7 space-y-4">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#ff6a00]/15 border border-[#ff6a00]/45 text-[#ffb347] text-xs font-mono font-semibold uppercase tracking-wider">
-              <Crosshair class="w-3.5 h-3.5 text-[#ff6a00]" />
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-bo3/15 border border-bo3/45 text-bo3-light text-xs font-mono font-semibold uppercase tracking-wider">
+              <Crosshair class="w-3.5 h-3.5 text-bo3" />
               <span>SEGUNDO MONITOR • TIEMPO REAL • PLANOS 2D INTERACTIVOS</span>
             </div>
 
             <div>
               <h1 class="text-2xl sm:text-4xl font-display font-bold tracking-wider text-white uppercase leading-tight">
-                Aether <span class="text-[#ff6a00]">Tactical</span> <span class="text-[#ffb347]">Hub</span>
+                Aether <span class="text-bo3">Tactical</span> <span class="text-bo3-light">Hub</span>
               </h1>
               <p class="text-sm sm:text-base text-neutral-300 mt-1.5 max-w-2xl leading-relaxed">
                 Terminal táctica para rastrear pasos, coordinar escuadras de 1 a 4 jugadores, explorar planos topográficos 2D y resolver puzzles en <strong class="text-white">Black Ops 3 Zombies</strong> sin pausar la ronda.
@@ -85,7 +85,7 @@ function difficultyColor(level) {
               <div class="rounded-xl bg-obsidian/90 border border-white/10 p-3">
                 <div class="text-[10px] font-mono uppercase tracking-wider text-neutral-400">EE Completados</div>
                 <div class="flex items-baseline gap-1.5 mt-1">
-                  <Trophy class="w-4 h-4 text-[#ff8c1a] shrink-0 self-center" />
+                  <Trophy class="w-4 h-4 text-bo3-hover shrink-0 self-center" />
                   <span class="text-lg sm:text-xl font-mono font-bold text-white">
                     {{ stats.completedCount }}<span class="text-neutral-500 text-sm">/{{ stats.availableCount }}</span>
                   </span>
@@ -94,7 +94,7 @@ function difficultyColor(level) {
 
               <div class="rounded-xl bg-obsidian/90 border border-white/10 p-3">
                 <div class="text-[10px] font-mono uppercase tracking-wider text-neutral-400">Pasos Marcados</div>
-                <div class="text-lg sm:text-xl font-mono font-bold text-[#ffb347] mt-1">
+                <div class="text-lg sm:text-xl font-mono font-bold text-bo3-light mt-1">
                   {{ stats.totalDoneSteps }}<span class="text-neutral-500 text-sm">/{{ stats.totalSteps }}</span>
                 </div>
               </div>
@@ -110,9 +110,9 @@ function difficultyColor(level) {
 
           <!-- Acceso Rápido: Última Partida en Curso -->
           <div v-if="lastSessionMap" class="lg:col-span-5">
-            <div class="rounded-2xl bg-obsidian/95 border border-[#ff6a00]/45 p-4 sm:p-5 space-y-3.5 shadow-2xl">
+            <div class="rounded-2xl bg-obsidian/95 border border-bo3/45 p-4 sm:p-5 space-y-3.5 shadow-2xl">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-[#ff8c1a]">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-bo3-hover">
                   {{ lastSessionMap.done > 0 ? '● OPERACIÓN EN CURSO' : '● DESPLIEGUE RÁPIDO' }}
                 </span>
                 <span class="text-[11px] font-mono text-neutral-400">{{ lastSessionMap.dossierCode }}</span>
@@ -121,18 +121,18 @@ function difficultyColor(level) {
               <div>
                 <div class="flex items-center justify-between">
                   <h2 class="text-xl font-display font-bold text-white uppercase">{{ lastSessionMap.name }}</h2>
-                  <span class="text-sm font-mono font-bold text-[#ffb347]">
+                  <span class="text-sm font-mono font-bold text-bo3-light">
                     {{ lastSessionMap.pct }}%
                   </span>
                 </div>
                 <p class="text-xs text-neutral-400 mt-0.5">
-                  Quest: <strong class="text-neutral-200">{{ lastSessionMap.easterEggName }}</strong> • Escuadra: <strong class="text-[#ffb347]">{{ lastSessionMap.playerCount }}J</strong>
+                  Quest: <strong class="text-neutral-200">{{ lastSessionMap.easterEggName }}</strong> • Escuadra: <strong class="text-bo3-light">{{ lastSessionMap.playerCount }}J</strong>
                 </p>
               </div>
 
               <div class="w-full h-2.5 bg-[#14171f] rounded-full overflow-hidden border border-white/10">
                 <div
-                  class="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-[#ff6a00] via-[#ff8c1a] to-[#ffb347]"
+                  class="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-bo3 via-bo3-hover to-bo3-light"
                   :style="{ width: `${lastSessionMap.pct}%` }"
                 />
               </div>
@@ -158,7 +158,7 @@ function difficultyColor(level) {
       <section class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg sm:text-xl font-display font-bold uppercase tracking-wide text-white flex items-center gap-2">
-            <Zap class="w-5 h-5 text-[#ff6a00]" />
+            <Zap class="w-5 h-5 text-bo3" />
             <span>Selección de Misión (Mapas)</span>
           </h2>
           <p class="text-xs text-neutral-400 mt-0.5">
@@ -173,7 +173,7 @@ function difficultyColor(level) {
             type="button"
             class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"
             :class="activeFilter === f.id
-              ? 'bg-[#ff6a00]/20 text-[#ffb347] border border-[#ff6a00]/55 shadow-sm'
+              ? 'bg-bo3/20 text-bo3-light border border-bo3/55 shadow-sm'
               : 'text-neutral-400 hover:text-white'"
             @click="activeFilter = f.id"
           >
@@ -190,14 +190,14 @@ function difficultyColor(level) {
           :key="map.id"
           class="rounded-2xl tactical-panel overflow-hidden flex flex-col justify-between transition duration-200"
           :class="map.status === 'available'
-            ? 'hover:-translate-y-0.5 hover:border-[#ff6a00]/55'
+            ? 'hover:-translate-y-0.5 hover:border-bo3/55'
             : 'opacity-75'"
         >
           <div>
             <div
               class="h-1 w-full"
               :class="map.status === 'available'
-                ? 'bg-gradient-to-r from-[#ff6a00] via-[#ff8c1a] to-[#ffb347]'
+                ? 'bg-gradient-to-r from-bo3 via-bo3-hover to-bo3-light'
                 : 'bg-neutral-800'"
             />
 
@@ -206,7 +206,7 @@ function difficultyColor(level) {
                 <span class="text-[11px] font-mono text-neutral-400 tracking-wider">{{ map.dossierCode }}</span>
                 <span
                   v-if="map.status === 'available'"
-                  class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ff6a00]/15 text-[#ffb347] border border-[#ff6a00]/45"
+                  class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-bo3/15 text-bo3-light border border-bo3/45"
                 >
                   Operativo
                 </span>
@@ -229,8 +229,8 @@ function difficultyColor(level) {
                   </span>
                 </div>
                 <p class="text-xs text-neutral-400 mt-0.5">{{ map.subtitle }}</p>
-                <div class="mt-2 inline-flex items-center gap-1.5 text-xs font-mono text-[#ffb347]">
-                  <span class="text-[#ff6a00]">EE:</span>
+                <div class="mt-2 inline-flex items-center gap-1.5 text-xs font-mono text-bo3-light">
+                  <span class="text-bo3">EE:</span>
                   <strong class="font-bold">"{{ map.easterEggName }}"</strong>
                 </div>
               </div>
@@ -278,7 +278,7 @@ function difficultyColor(level) {
             <div v-if="map.status === 'available'" class="space-y-1.5">
               <div class="flex items-center justify-between text-xs font-mono">
                 <span class="text-neutral-400">Progreso actual</span>
-                <span class="font-bold" :class="map.isCompleted ? 'text-emerald-400' : 'text-[#ffb347]'">
+                <span class="font-bold" :class="map.isCompleted ? 'text-emerald-400' : 'text-bo3-light'">
                   {{ map.pct }}% ({{ map.done }}/{{ map.total }})
                 </span>
               </div>
@@ -287,7 +287,7 @@ function difficultyColor(level) {
                   class="h-full rounded-full transition-all duration-300"
                   :class="map.isCompleted
                     ? 'bg-emerald-500'
-                    : 'bg-gradient-to-r from-[#ff6a00] via-[#ff8c1a] to-[#ffb347]'"
+                    : 'bg-gradient-to-r from-bo3 via-bo3-hover to-bo3-light'"
                   :style="{ width: `${map.pct}%` }"
                 />
               </div>
@@ -296,10 +296,10 @@ function difficultyColor(level) {
             <RouterLink
               v-if="map.status === 'available'"
               :to="`/map/${map.id}`"
-              class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-display font-bold uppercase tracking-wider flex items-center justify-center gap-2 bg-[#ff6a00]/18 hover:bg-[#ff6a00]/28 text-[#ffb347] border border-[#ff6a00]/55 hover:border-[#ff8c1a] transition active:scale-98"
+              class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-display font-bold uppercase tracking-wider flex items-center justify-center gap-2 bg-bo3/20 hover:bg-bo3/30 text-bo3-light border border-bo3/55 hover:border-bo3-hover transition active:scale-98"
             >
               <span>{{ map.done > 0 ? 'Continuar Terminal Táctica' : 'Desplegar Terminal Táctica' }}</span>
-              <ChevronRight class="w-4 h-4 text-[#ff8c1a]" />
+              <ChevronRight class="w-4 h-4 text-bo3-hover" />
             </RouterLink>
 
             <div

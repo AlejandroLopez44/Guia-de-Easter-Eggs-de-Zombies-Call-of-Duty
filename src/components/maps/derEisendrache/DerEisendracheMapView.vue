@@ -55,10 +55,10 @@ async function handleJump({ tab, el, mapCategory, mapLevel, guide }) {
         <button
           type="button"
           title="Ver Guía Rápida de Chicles y Tips"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#ff6a00]/15 hover:bg-[#ff6a00]/25 text-[#ffb347] border border-[#ff6a00]/45 transition active:scale-95"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bo3/15 hover:bg-bo3/25 text-bo3-light border border-bo3/45 transition active:scale-95"
           @click="showTipsModal = true"
         >
-          <Info class="w-3.5 h-3.5 text-[#ff8c1a]" />
+          <Info class="w-3.5 h-3.5 text-bo3-hover" />
           <span class="hidden sm:inline">Chicles y Tips</span>
         </button>
       </template>
@@ -86,7 +86,7 @@ async function handleJump({ tab, el, mapCategory, mapLevel, guide }) {
         <div class="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl tactical-panel-accent p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-white/10">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-lg bg-[#ff6a00]/15 border border-[#ff6a00]/45 text-[#ffb347] flex items-center justify-center font-bold">
+              <span class="w-8 h-8 rounded-lg bg-bo3/15 border border-bo3/45 text-bo3-light flex items-center justify-center font-bold">
                 ★
               </span>
               <h2 class="text-base sm:text-lg font-display font-bold uppercase text-white">
@@ -104,7 +104,7 @@ async function handleJump({ tab, el, mapCategory, mapLevel, guide }) {
 
           <div class="space-y-3.5 text-sm text-neutral-300">
             <div class="rounded-xl bg-obsidian/90 border border-white/10 p-3.5">
-              <h3 class="font-display font-bold uppercase text-[#ffb347] mb-2">Mejores Chicles Clásicos (Gratis)</h3>
+              <h3 class="font-display font-bold uppercase text-bo3-light mb-2">Mejores Chicles Clásicos (Gratis)</h3>
               <ul class="space-y-1.5 text-xs sm:text-sm list-disc list-inside text-neutral-300">
                 <li v-for="item in DE_TIPS_GUIDE.classicGums" :key="item.name">
                   <strong class="text-white">{{ item.name }}:</strong> {{ item.desc }}
@@ -113,7 +113,7 @@ async function handleJump({ tab, el, mapCategory, mapLevel, guide }) {
             </div>
 
             <div class="rounded-xl bg-obsidian/90 border border-white/10 p-3.5">
-              <h3 class="font-display font-bold uppercase text-[#ff8c1a] mb-2">Mejores Chicles Mega (Opcionales)</h3>
+              <h3 class="font-display font-bold uppercase text-bo3-hover mb-2">Mejores Chicles Mega (Opcionales)</h3>
               <ul class="space-y-1.5 text-xs sm:text-sm list-disc list-inside text-neutral-300">
                 <li v-for="item in DE_TIPS_GUIDE.megaGums" :key="item.name">
                   <strong class="text-white">{{ item.name }}:</strong> {{ item.desc }}

@@ -41,11 +41,11 @@ const activeMapComponent = computed(() => mapViewComponents[props.id] || null)
   <!-- Fallback para mapas Próximamente o IDs no disponibles -->
   <div v-else class="min-h-screen flex items-center justify-center p-6">
     <div class="max-w-md w-full rounded-2xl tactical-panel-accent p-6 text-center space-y-4">
-      <div class="w-12 h-12 rounded-2xl bg-bunker border border-[#ff6a00]/40 flex items-center justify-center text-[#ff8c1a] mx-auto">
+      <div class="w-12 h-12 rounded-2xl bg-bunker border border-bo3/40 flex items-center justify-center text-bo3-hover mx-auto">
         <Lock class="w-6 h-6" />
       </div>
       <div>
-        <div class="text-xs font-mono uppercase tracking-widest text-[#ffb347]">ARCHIVO 935 CLASIFICADO</div>
+        <div class="text-xs font-mono uppercase tracking-widest text-bo3-light">ARCHIVO 935 CLASIFICADO</div>
         <h1 class="text-xl font-display font-bold text-white uppercase mt-1">
           {{ mapMeta ? mapMeta.name : 'Mapa no encontrado' }}
         </h1>

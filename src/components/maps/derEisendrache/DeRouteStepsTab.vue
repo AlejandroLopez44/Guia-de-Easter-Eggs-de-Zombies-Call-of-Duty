@@ -50,7 +50,7 @@ function getVisibleSteps(phase) {
 
 function badgeClass(badge) {
   if (badge === 'CRÍTICO' || badge === 'OBLIGATORIO') {
-    return 'bg-[#ff6a00]/18 text-[#ffb347] border-[#ff6a00]/45'
+    return 'bg-bo3/20 text-bo3-light border-bo3/45'
   }
   if (badge === 'FINAL') {
     return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
@@ -69,7 +69,7 @@ function badgeClass(badge) {
             type="button"
             class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition"
             :class="state.extra.onlyPending
-              ? 'border-[#ff6a00]/65 bg-[#ff6a00]/20 text-[#ffb347]'
+              ? 'border-bo3/65 bg-bo3/20 text-bo3-light'
               : 'border-white/10 bg-obsidian text-neutral-300 hover:bg-bunkerHover'"
             @click="toggleOnlyPending"
           >
@@ -88,19 +88,19 @@ function badgeClass(badge) {
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-obsidian hover:bg-[#ff6a00]/18 text-neutral-200 hover:text-[#ffb347] border border-white/10 hover:border-[#ff6a00]/50 transition"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-obsidian hover:bg-bo3/20 text-neutral-200 hover:text-bo3-light border border-white/10 hover:border-bo3/50 transition"
             @click="emit('jump', { tab: 'tab-mapa' })"
           >
-            <MapIcon class="w-3.5 h-3.5 text-[#ff8c1a]" />
+            <MapIcon class="w-3.5 h-3.5 text-bo3-hover" />
             <span>Plano 2D & Guías</span>
           </button>
 
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#ff6a00]/18 hover:bg-[#ff6a00]/28 text-[#ffb347] border border-[#ff6a00]/50 transition"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-bo3/20 hover:bg-bo3/30 text-bo3-light border border-bo3/50 transition"
             @click="emit('jump', { tab: 'tab-herramientas' })"
           >
-            <Wrench class="w-3.5 h-3.5 text-[#ff8c1a]" />
+            <Wrench class="w-3.5 h-3.5 text-bo3-hover" />
             <span>Caja Fuerte / Simón / Wisps</span>
           </button>
         </div>
@@ -115,7 +115,7 @@ function badgeClass(badge) {
           class="shrink-0 px-2.5 py-1 rounded-full text-xs font-mono font-medium border transition"
           :class="getPhaseStats(phase).isComplete
             ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-            : 'bg-obsidian/90 text-neutral-300 border-white/10 hover:border-[#ff6a00]/55 hover:text-[#ffb347]'"
+            : 'bg-obsidian/90 text-neutral-300 border-white/10 hover:border-bo3/55 hover:text-bo3-light'"
           @click="scrollToPhase(phase.id)"
         >
           {{ phase.shortNav }}
@@ -150,7 +150,7 @@ function badgeClass(badge) {
                 class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold border"
                 :class="getPhaseStats(phase).isComplete
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-obsidian text-[#ffb347] border-white/10'"
+                  : 'bg-obsidian text-bo3-light border-white/10'"
               >
                 {{ getPhaseStats(phase).done }} / {{ getPhaseStats(phase).total }}
               </span>
@@ -159,7 +159,7 @@ function badgeClass(badge) {
             <div class="w-full max-w-xs h-1.5 bg-obsidian rounded-full overflow-hidden mt-2 border border-white/10">
               <div
                 class="h-full rounded-full transition-all duration-300"
-                :class="getPhaseStats(phase).isComplete ? 'bg-emerald-400' : 'bg-gradient-to-r from-[#ff6a00] to-[#ffb347]'"
+                :class="getPhaseStats(phase).isComplete ? 'bg-emerald-400' : 'bg-gradient-to-r from-bo3 to-bo3-light'"
                 :style="{ width: `${getPhaseStats(phase).pct}%` }"
               />
             </div>
@@ -169,7 +169,7 @@ function badgeClass(badge) {
             <button
               v-if="phase.jumpTab"
               type="button"
-              class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-obsidian hover:bg-[#ff6a00]/20 text-[#ffb347] border border-white/10 hover:border-[#ff6a00]/50 transition"
+              class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-obsidian hover:bg-bo3/20 text-bo3-light border border-white/10 hover:border-bo3/50 transition"
               @click="emit('jump', phase.jumpTab)"
             >
               <span>{{ phase.jumpTab.label.replace(' →', '') }}</span>
@@ -182,7 +182,7 @@ function badgeClass(badge) {
               @click="togglePhase(phase.id)"
             >
               <ChevronDown
-                class="w-5 h-5 transition-transform duration-200 text-[#ff8c1a]"
+                class="w-5 h-5 transition-transform duration-200 text-bo3-hover"
                 :class="state.extra.openPhases[phase.id] ? 'rotate-180' : ''"
               />
             </button>
@@ -197,9 +197,9 @@ function badgeClass(badge) {
           <!-- Banner Superior -->
           <div
             v-if="phase.banner"
-            class="p-3 rounded-xl bg-[#ff6a00]/10 border border-[#ff6a00]/40 text-amber-100 text-xs sm:text-sm leading-relaxed"
+            class="p-3 rounded-xl bg-bo3/10 border border-bo3/40 text-amber-100 text-xs sm:text-sm leading-relaxed"
           >
-            <strong class="text-[#ffb347]">Importante:</strong> {{ phase.banner.text }}
+            <strong class="text-bo3-light">Importante:</strong> {{ phase.banner.text }}
           </div>
 
           <!-- Lista de Pasos -->
@@ -267,7 +267,7 @@ function badgeClass(badge) {
                 <button
                   v-if="step.jump"
                   type="button"
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bunker hover:bg-[#ff6a00]/20 text-[#ffb347] border border-white/10 hover:border-[#ff6a00]/50 transition"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bunker hover:bg-bo3/20 text-bo3-light border border-white/10 hover:border-bo3/50 transition"
                   @click="emit('jump', step.jump)"
                 >
                   <span>{{ step.jump.label.replace(' →', '') }}</span>

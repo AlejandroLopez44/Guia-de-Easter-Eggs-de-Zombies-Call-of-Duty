@@ -20,7 +20,7 @@ const doneCount = computed(() =>
     <!-- Cabecera Arco del Relámpago -->
     <div class="rounded-2xl tactical-panel-accent p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono uppercase tracking-widest text-[#ffb347]">KREEMA'AHM LA SALAHM • ARCO RECOMENDADO</div>
+        <div class="text-[11px] font-mono uppercase tracking-widest text-bo3-light">KREEMA'AHM LA SALAHM • ARCO RECOMENDADO</div>
         <h2 class="text-lg sm:text-xl font-display font-bold uppercase text-white mt-0.5 flex items-center gap-2">
           <Zap class="w-5 h-5 text-sky-400" />
           <span>Arco del Relámpago (Storm Bow)</span>
@@ -33,10 +33,10 @@ const doneCount = computed(() =>
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#ff6a00]/18 hover:bg-[#ff6a00]/28 text-[#ffb347] border border-[#ff6a00]/55 transition"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-bo3/20 hover:bg-bo3/30 text-bo3-light border border-bo3/55 transition"
           @click="emit('jump', { tab: 'tab-mapa', mapCategory: 'stormBow', mapLevel: 'all-zones' })"
         >
-          <MapIcon class="w-3.5 h-3.5 text-[#ff8c1a]" />
+          <MapIcon class="w-3.5 h-3.5 text-bo3-hover" />
           <span>Ver Líneas de Tiro en Plano 2D</span>
         </button>
 
@@ -44,7 +44,7 @@ const doneCount = computed(() =>
           class="px-3 py-1.5 rounded-full text-xs font-mono font-bold border"
           :class="doneCount === stormPhase.steps.length
             ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-            : 'bg-obsidian text-[#ffb347] border-[#ff6a00]/45'"
+            : 'bg-obsidian text-bo3-light border-bo3/45'"
         >
           {{ doneCount }} / {{ stormPhase.steps.length }} pasos
         </span>
@@ -59,14 +59,14 @@ const doneCount = computed(() =>
         class="rounded-2xl tactical-panel p-4 space-y-2.5"
       >
         <div class="flex items-center justify-between">
-          <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#ff6a00]/15 text-[#ffb347] border border-[#ff6a00]/40">
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-bo3/15 text-bo3-light border border-bo3/40">
             HOGUERA & URNA #{{ bf.num }}
           </span>
-          <Flame class="w-4 h-4 text-[#ff8c1a]" />
+          <Flame class="w-4 h-4 text-bo3-hover" />
         </div>
         <h3 class="text-sm font-display font-bold uppercase text-white">{{ bf.spot }}</h3>
         <p class="text-xs text-neutral-300 leading-relaxed">
-          <strong class="text-[#ffb347]">Tiro:</strong> {{ bf.aim }}
+          <strong class="text-bo3-light">Tiro:</strong> {{ bf.aim }}
         </p>
         <div class="p-2.5 rounded-xl bg-obsidian/90 border border-white/10 text-[11px] text-sky-200">
           <strong class="text-sky-400">⚡ Urna (~5 almas):</strong> {{ bf.urn }}
@@ -134,13 +134,13 @@ const doneCount = computed(() =>
       </div>
 
       <!-- TIP PRO CRÍTICO -->
-      <div class="p-3.5 rounded-xl bg-[#ff6a00]/12 border border-[#ff6a00]/45 text-xs sm:text-sm text-amber-100 leading-relaxed flex flex-wrap items-center justify-between gap-3 mt-3">
+      <div class="p-3.5 rounded-xl bg-bo3/12 border border-bo3/45 text-xs sm:text-sm text-amber-100 leading-relaxed flex flex-wrap items-center justify-between gap-3 mt-3">
         <div class="flex-1 min-w-[240px]">
           {{ stormPhase.bannerBottom.text }}
         </div>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#ff6a00]/20 hover:bg-[#ff6a00]/30 text-[#ffb347] border border-[#ff6a00]/55 transition shrink-0"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-bo3/20 hover:bg-bo3/30 text-bo3-light border border-bo3/55 transition shrink-0"
           @click="emit('jump', { tab: 'tab-herramientas', el: 'tool-wisps' })"
         >
           <span>Ir a Wisps (Fase 3)</span>
