@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { ArrowRight, Check } from 'lucide-vue-next'
+import { ArrowRight, Check } from '@lucide/vue'
 import { ROUTE_PHASES } from '@/data/maps/origins/originsData'
 import { useMapProgress } from '@/composables/useMapProgress'
 

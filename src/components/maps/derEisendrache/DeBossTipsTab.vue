@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { Check, ShieldAlert, Sparkles } from 'lucide-vue-next'
+import { Check, ShieldAlert, Sparkles } from '@lucide/vue'
 import { DE_PHASES, DE_TIPS_GUIDE } from '@/data/maps/derEisendrache/deData'
 import { useMapProgress } from '@/composables/useMapProgress'
 import PlayerAssignBadge from '@/components/ui/PlayerAssignBadge.vue'

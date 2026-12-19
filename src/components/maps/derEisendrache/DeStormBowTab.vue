@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { Check, Zap, Flame, Wind, ArrowRight, Map as MapIcon } from 'lucide-vue-next'
+import { Check, Zap, Flame, Wind, ArrowRight, Map as MapIcon } from '@lucide/vue'
 import { DE_PHASES, STORM_BOW_BONFIRES } from '@/data/maps/derEisendrache/deData'
 import { useMapProgress } from '@/composables/useMapProgress'
 import PlayerAssignBadge from '@/components/ui/PlayerAssignBadge.vue'

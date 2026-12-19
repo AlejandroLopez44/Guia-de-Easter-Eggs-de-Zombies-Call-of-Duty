@@ -1,5 +1,5 @@
 <script setup>
-import { Check, MapPin } from 'lucide-vue-next'
+import { Check, MapPin } from '@lucide/vue'
 
 const props = defineProps({
   selectedMarker: {

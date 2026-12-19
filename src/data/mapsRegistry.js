@@ -4,15 +4,21 @@ import {
   ORIGINS_GLOBAL_KEYS,
   ORIGINS_DEFAULT_ASSIGNMENTS,
   ORIGINS_DEFAULT_EXTRA_STATE
-} from './maps/origins/originsData'
+} from './maps/origins/originsMeta'
 
 import {
   DE_TABS,
   DE_TRACKED_KEYS,
   DE_ALL_STEP_KEYS,
   DE_DEFAULT_EXTRA_STATE
-} from './maps/derEisendrache/deData'
+} from './maps/derEisendrache/deMeta'
 
+/** @typedef {import('@/types/hub').MapDescriptor} MapDescriptor */
+
+/**
+ * Catálogo central ligero del Hub (sin importar vistas, textos pesados ni geometrías SVG).
+ * @type {MapDescriptor[]}
+ */
 export const MAPS_REGISTRY = [
   {
     id: 'origins',
@@ -33,6 +39,7 @@ export const MAPS_REGISTRY = [
     summary: 'Trincheras de la Gran Guerra, 3 Robots Gigantes, 4 Bastones Elementales con solucionadores gráficos y plano arquitectónico 2D.',
     highlights: ['4 Solucionadores Bastones', 'Piano Web Audio + 7 Brújulas', 'Plano Topográfico 2D'],
     tabs: ORIGINS_TABS,
+    totalSteps: ORIGINS_GLOBAL_KEYS.length,
     trackedKeys: ORIGINS_TRACKED_KEYS,
     globalKeys: ORIGINS_GLOBAL_KEYS,
     defaultAssignments: ORIGINS_DEFAULT_ASSIGNMENTS,
@@ -57,6 +64,7 @@ export const MAPS_REGISTRY = [
     summary: 'Fortaleza alpina del Grupo 935. Guía completa con Arco Eléctrico, Caja Fuerte, Simón Dice, Wisps, Guías y Plano Topográfico 2D.',
     highlights: ['Plano 2D 3 Niveles + 7 Capas', 'Caja Fuerte + Simón Dice', 'Tablero 8 Wisps + Guías'],
     tabs: DE_TABS,
+    totalSteps: DE_ALL_STEP_KEYS.length,
     trackedKeys: DE_TRACKED_KEYS,
     globalKeys: DE_ALL_STEP_KEYS,
     defaultAssignments: {},
@@ -81,6 +89,7 @@ export const MAPS_REGISTRY = [
     summary: 'Instalación biológica secreta de la División 9. Rastreador de desafíos de pilares, riego de plantas KT-4/Masamune y válvulas de búnker.',
     highlights: ['Tracker de Riego 3 Rondas', 'Desafíos de Altar', 'Calculadora de Válvulas'],
     tabs: [],
+    totalSteps: 0,
     trackedKeys: {},
     globalKeys: [],
     defaultAssignments: {},
@@ -105,6 +114,7 @@ export const MAPS_REGISTRY = [
     summary: 'Dragones y mechas sobre Stalingrado. Solucionador automático de Válvulas de Aire, ruta de Bomba y los 6 Trofeos de SOPHIA.',
     highlights: ['Solucionador 6 Válvulas', 'Anotador de Desactivación Bomba', '6 Desafíos de SOPHIA'],
     tabs: [],
+    totalSteps: 0,
     trackedKeys: {},
     globalKeys: [],
     defaultAssignments: {},
@@ -129,6 +139,7 @@ export const MAPS_REGISTRY = [
     summary: 'Convergencia dimensional contra el Shadowman. Seguimiento de tumbas, protector Guardián, 6 huesos de Sophia y 4 huevos Apothicon.',
     highlights: ['Rastreador 6 Huesos', '4 Runas de Creación', 'Arena del Shadowman'],
     tabs: [],
+    totalSteps: 0,
     trackedKeys: {},
     globalKeys: [],
     defaultAssignments: {},
@@ -153,6 +164,7 @@ export const MAPS_REGISTRY = [
     summary: 'Base lunar del Grupo 935. Rastreador de Simón Dice (Samantha Says), excavadoras Pi/Omicron/Epsilon, Hacker y transferencia de la MPD.',
     highlights: ['Samantha Says Tracker', 'Control de Excavadoras', 'Checklist RNG Caja Misteriosa'],
     tabs: [],
+    totalSteps: 0,
     trackedKeys: {},
     globalKeys: [],
     defaultAssignments: {},
@@ -160,6 +172,10 @@ export const MAPS_REGISTRY = [
   }
 ]
 
+/**
+ * @param {string} id
+ * @returns {MapDescriptor|null}
+ */
 export function getMapById(id) {
   return MAPS_REGISTRY.find(m => m.id === id) || null
 }

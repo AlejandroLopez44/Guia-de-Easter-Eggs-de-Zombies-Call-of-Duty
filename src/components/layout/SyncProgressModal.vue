@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { X, Copy, Check, Download, Upload, Share2 } from 'lucide-vue-next'
+import { X, Copy, Check, Download, Upload, Share2 } from '@lucide/vue'
 import { useMapProgress } from '@/composables/useMapProgress'
 
 const props = defineProps({

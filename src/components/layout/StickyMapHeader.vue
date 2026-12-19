@@ -5,14 +5,8 @@ import {
   Users,
   Share2,
   RotateCcw,
-  Compass,
-  Wrench,
-  Zap,
-  Skull,
-  Map as MapIcon,
-  ListChecks,
-  ShieldAlert
-} from 'lucide-vue-next'
+  Compass
+} from '@lucide/vue'
 import { useMapProgress } from '@/composables/useMapProgress'
 import SyncProgressModal from './SyncProgressModal.vue'
 import ResetMapModal from './ResetMapModal.vue'
@@ -45,20 +39,17 @@ const showSyncModal = ref(false)
 const showResetModal = ref(false)
 const showPlayersDrawer = ref(false)
 
-const iconComponents = {
-  Compass,
-  Wrench,
-  Zap,
-  Skull,
-  Map: MapIcon,
-  ListChecks,
-  ShieldAlert
+function resolveTabIcon(icon) {
+  if (icon && (typeof icon === 'object' || typeof icon === 'function')) {
+    return icon
+  }
+  return Compass
 }
 
 const tabsWithProgress = computed(() =>
   (mapMeta?.tabs || []).map(tab => ({
     ...tab,
-    iconComp: iconComponents[tab.icon] || Compass,
+    iconComp: resolveTabIcon(tab.icon),
     progress: getTabProgress(tab.id)
   }))
 )

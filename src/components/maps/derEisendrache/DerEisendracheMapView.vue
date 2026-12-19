@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, nextTick } from 'vue'
-import { Info, X } from 'lucide-vue-next'
+import { Info, X } from '@lucide/vue'
 import { DE_TIPS_GUIDE } from '@/data/maps/derEisendrache/deData'
 import { useMapProgress } from '@/composables/useMapProgress'
 import StickyMapHeader from '@/components/layout/StickyMapHeader.vue'

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { ChevronDown, BookOpen } from 'lucide-vue-next'
+import { ChevronDown, BookOpen } from '@lucide/vue'
 import { DE_SURVIVAL_GUIDES } from '@/data/maps/derEisendrache/deData'
 import { DE_MAP_CONFIG } from '@/data/maps/derEisendrache/deMapConfig'
 import { useMapProgress } from '@/composables/useMapProgress'

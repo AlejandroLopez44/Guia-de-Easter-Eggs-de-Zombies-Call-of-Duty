@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { ArrowRight, Check } from 'lucide-vue-next'
+import { ArrowRight, Check } from '@lucide/vue'
 import {
   ORIGINS_EE_STEP2_PEDESTALS,
   ORIGINS_EE_LATER_STEPS

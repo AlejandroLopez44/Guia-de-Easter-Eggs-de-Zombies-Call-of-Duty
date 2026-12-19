@@ -3,6 +3,9 @@
 // Replicando la topografía real de Sitio de Excavación 64 (ZedzDEMIZie layout)
 // ============================================================================
 
+/** @typedef {import('@/types/hub').TacticalMapConfig} TacticalMapConfig */
+
+/** @type {TacticalMapConfig} */
 export const ORIGINS_MAP_CONFIG = {
   mapId: 'origins',
   title: 'Plano Topográfico 2D — Origins (Sitio de Excavación 64)',

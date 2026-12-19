@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { Volume2, VolumeX } from 'lucide-vue-next'
+import { Volume2, VolumeX } from '@lucide/vue'
 import {
   LIGHTNING_CHORDS,
   PIANO_KEY_FREQS,

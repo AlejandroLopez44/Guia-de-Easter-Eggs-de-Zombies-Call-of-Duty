@@ -1,7 +1,9 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-vue-next'
+import { ZoomIn, ZoomOut, RotateCcw } from '@lucide/vue'
 import { useSvgPanZoom } from '@/composables/useSvgPanZoom'
+
+const isDev = import.meta.env.DEV
 
 const props = defineProps({
   mapId: {
@@ -28,6 +30,14 @@ const props = defineProps({
     type: Object,
     required: true
   },
+  activeGeometryLayer: {
+    type: String,
+    default: 'default'
+  },
+  activeFilterZone: {
+    type: String,
+    default: ''
+  },
   activeCategoryId: {
     type: String,
     required: true
@@ -47,6 +57,10 @@ const props = defineProps({
   checkedIds: {
     type: Object,
     default: () => ({})
+  },
+  devCoordsActive: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -61,6 +75,7 @@ const canvasWidthComputed = computed(() => props.canvasW)
 const {
   zoom,
   isPanning,
+  currentBox,
   computedViewBox,
   pinScale,
   zoomIn,
@@ -74,6 +89,67 @@ const {
 } = useSvgPanZoom(svgEl, baseCameraComputed, canvasWidthComputed)
 
 defineExpose({ resetView })
+
+const devPointerCoords = isDev ? ref(null) : null
+const devCopiedSnippet = isDev ? ref('') : null
+let devCopyTimer = null
+
+function computeDevPercentageCoords(e) {
+  if (!import.meta.env.DEV) return null
+  const el = svgEl.value
+  if (!el) return null
+
+  let svgX
+  let svgY
+  const ctm = typeof el.getScreenCTM === 'function' ? el.getScreenCTM() : null
+  if (ctm && typeof el.createSVGPoint === 'function') {
+    const pt = el.createSVGPoint()
+    pt.x = e.clientX
+    pt.y = e.clientY
+    const transformed = pt.matrixTransform(ctm.inverse())
+    svgX = transformed.x
+    svgY = transformed.y
+  } else {
+    const rect = el.getBoundingClientRect()
+    const { vx, vy, vw, vh } = currentBox.value
+    svgX = vx + ((e.clientX - rect.left) / Math.max(1, rect.width)) * vw
+    svgY = vy + ((e.clientY - rect.top) / Math.max(1, rect.height)) * vh
+  }
+
+  const xPct = Math.max(0, Math.min(100, (svgX / props.canvasW) * 100)).toFixed(1)
+  const yPct = Math.max(0, Math.min(100, (svgY / props.canvasH) * 100)).toFixed(1)
+  return { x: xPct, y: yPct }
+}
+
+function handleSvgPointerMove(e) {
+  onPointerMove(e)
+  if (import.meta.env.DEV && props.devCoordsActive) {
+    devPointerCoords.value = computeDevPercentageCoords(e)
+  }
+}
+
+function handleSvgPointerLeave() {
+  if (import.meta.env.DEV && devPointerCoords) {
+    devPointerCoords.value = null
+  }
+}
+
+function handleSvgClick(e) {
+  if (!import.meta.env.DEV || !props.devCoordsActive) return
+  if (shouldSuppressClick()) return
+  const coords = computeDevPercentageCoords(e)
+  if (!coords) return
+  devPointerCoords.value = coords
+  const snippet = `{ x: ${coords.x}, y: ${coords.y} }`
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(snippet).catch(() => {})
+  }
+  devCopiedSnippet.value = snippet
+  if (devCopyTimer) clearTimeout(devCopyTimer)
+  devCopyTimer = setTimeout(() => {
+    devCopiedSnippet.value = ''
+  }, 1800)
+}
 
 function pctX(x) {
   return (x / 100) * props.canvasW
@@ -100,8 +176,12 @@ function isGeoHighlighted(item) {
   return false
 }
 
-function handleMarkerClick(marker) {
+function handleMarkerClick(marker, event) {
   if (shouldSuppressClick()) return
+  if (import.meta.env.DEV && props.devCoordsActive) {
+    if (event) handleSvgClick(event)
+    return
+  }
   emit('select-marker', marker)
 }
 </script>
@@ -137,9 +217,33 @@ function handleMarkerClick(marker) {
       </button>
     </div>
 
+    <!-- HUD Flotante DEV: Coordenadas Porcentuales en Vivo (Solo Desarrollo) -->
+    <div
+      v-if="isDev && devCoordsActive"
+      class="absolute top-3 left-3 z-20 pointer-events-none flex flex-col gap-1"
+    >
+      <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-[#070b10]/95 border border-cyan-400/60 shadow-lg text-[11px] font-mono">
+        <span class="text-cyan-300 font-bold">
+          {{ devPointerCoords ? `X: ${devPointerCoords.x}% • Y: ${devPointerCoords.y}%` : 'Mueve el cursor sobre el plano' }}
+        </span>
+        <span class="text-neutral-500">|</span>
+        <span class="text-neutral-300">
+          layer: <strong class="text-bo3-light">{{ activeGeometryLayer }}</strong>
+          <template v-if="activeFilterZone"> • zone: <strong class="text-bo3-light">{{ activeFilterZone }}</strong></template>
+        </span>
+      </div>
+      <div
+        v-if="devCopiedSnippet"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-[11px] font-mono font-bold text-emerald-200 w-fit"
+      >
+        <span>✓ Copiado:</span>
+        <code>{{ devCopiedSnippet }}</code>
+      </div>
+    </div>
+
     <!-- Tooltip flotante al hacer hover sobre cualquier pin (Escritorio) -->
     <div
-      v-if="hoveredMarker"
+      v-if="hoveredMarker && !(isDev && devCoordsActive)"
       class="hidden sm:block absolute bottom-3 left-3 right-3 z-20 pointer-events-none"
     >
       <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#0b0d12]/95 border border-bo3/55 shadow-xl max-w-xl">
@@ -165,12 +269,16 @@ function handleMarkerClick(marker) {
       ref="svgEl"
       :viewBox="computedViewBox"
       class="w-full h-auto select-none block touch-none"
-      :class="zoom > 1 ? (isPanning ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'"
+      :class="isDev && devCoordsActive
+        ? (isPanning ? 'cursor-grabbing' : 'cursor-crosshair')
+        : (zoom > 1 ? (isPanning ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default')"
       @wheel.prevent="onWheel"
       @pointerdown="onPointerDown"
-      @pointermove="onPointerMove"
+      @pointermove="handleSvgPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="onPointerUp"
+      @pointerleave="handleSvgPointerLeave"
+      @click="handleSvgClick"
     >
       <defs>
         <!-- Retícula arquitectónica CAD sutil -->
@@ -441,8 +549,8 @@ function handleMarkerClick(marker) {
               :marker-end="`url(#shot-arrow-${mapId})`"
             />
             <g
-              class="cursor-pointer"
-              @click.stop="handleMarkerClick(m)"
+              :class="isDev && devCoordsActive ? 'cursor-crosshair' : 'cursor-pointer'"
+              @click.stop="handleMarkerClick(m, $event)"
               @mouseenter="hoveredMarker = m"
               @mouseleave="hoveredMarker = null"
             >
@@ -476,8 +584,8 @@ function handleMarkerClick(marker) {
         <g
           v-for="m in visibleMarkers"
           :key="m.id"
-          class="cursor-pointer"
-          @click.stop="handleMarkerClick(m)"
+          :class="isDev && devCoordsActive ? 'cursor-crosshair' : 'cursor-pointer'"
+          @click.stop="handleMarkerClick(m, $event)"
           @mouseenter="hoveredMarker = m"
           @mouseleave="hoveredMarker = null"
         >

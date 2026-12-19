@@ -1,8 +1,17 @@
 import { reactive, computed, watch } from 'vue'
 import { MAPS_REGISTRY, getMapById } from '@/data/mapsRegistry'
 
+/**
+ * @typedef {import('@/types/hub').MapDescriptor} MapDescriptor
+ * @typedef {import('@/types/hub').SquadPlayer} SquadPlayer
+ * @typedef {import('@/types/hub').MapProgressState} MapProgressState
+ * @typedef {import('@/types/hub').SyncPayload} SyncPayload
+ */
+
 const STORAGE_PREFIX = 'aether_hub_progress_'
 const LAST_MAP_KEY = 'aether_hub_last_map'
+const FORBIDDEN_PROTO_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+const VALID_ASSIGNMENTS = new Set(['p1', 'p2', 'p3', 'p4', 'all'])
 
 export const PLAYER_PALETTE = [
   { id: 'p1', defaultName: 'Jugador 1', hex: '#22d3ee', bgClass: 'bg-cyan-400/12', borderClass: 'border-cyan-400/40', textClass: 'text-cyan-300', dotClass: 'bg-cyan-400' },
@@ -39,6 +48,10 @@ export function setLastActiveMap(mapId) {
   }
 }
 
+/**
+ * @param {MapDescriptor|null} mapMeta
+ * @returns {MapProgressState}
+ */
 function buildDefaultState(mapMeta) {
   return {
     playerCount: mapMeta?.defaultPlayers || 1,
@@ -141,6 +154,63 @@ function ensureStore(mapId) {
     )
   }
   return mapStores[mapId]
+}
+
+function isPlainObject(val) {
+  if (!val || typeof val !== 'object' || Array.isArray(val)) return false
+  const proto = Object.getPrototypeOf(val)
+  return proto === Object.prototype || proto === null
+}
+
+/**
+ * Valida recursivamente y clona un objeto/valor JSON descartando cualquier intento
+ * de contaminación de prototipo (__proto__, constructor, prototype).
+ * @param {any} node
+ * @param {number} [depth=0]
+ * @returns {{ ok: boolean, value?: any, error?: string }}
+ */
+function sanitizeSafeJsonNode(node, depth = 0) {
+  if (depth > 8) {
+    return { ok: false, error: 'Estructura adicional (x) excede la profundidad máxima permitida.' }
+  }
+  if (node === null || typeof node === 'boolean' || typeof node === 'string') {
+    return { ok: true, value: node }
+  }
+  if (typeof node === 'number') {
+    if (!Number.isFinite(node)) {
+      return { ok: false, error: 'Valor numérico inválido detectado en el código.' }
+    }
+    return { ok: true, value: node }
+  }
+  if (Array.isArray(node)) {
+    if (node.length > 500) {
+      return { ok: false, error: 'Arreglo demasiado extenso en los datos del mapa.' }
+    }
+    const outArr = []
+    for (const item of node) {
+      const res = sanitizeSafeJsonNode(item, depth + 1)
+      if (!res.ok) return res
+      outArr.push(res.value)
+    }
+    return { ok: true, value: outArr }
+  }
+  if (isPlainObject(node)) {
+    const ownNames = Object.getOwnPropertyNames(node)
+    if (ownNames.length > 300) {
+      return { ok: false, error: 'Objeto con demasiadas propiedades en los datos del mapa.' }
+    }
+    const outObj = {}
+    for (const key of ownNames) {
+      if (FORBIDDEN_PROTO_KEYS.has(key)) {
+        return { ok: false, error: 'Código rechazado por seguridad: contiene claves reservadas de prototipo.' }
+      }
+      const res = sanitizeSafeJsonNode(node[key], depth + 1)
+      if (!res.ok) return res
+      outObj[key] = res.value
+    }
+    return { ok: true, value: outObj }
+  }
+  return { ok: false, error: 'Tipo de dato no soportado en el estado adicional (x).' }
 }
 
 // codificación UTF-8 segura en Base64 para códigos de sincronización
@@ -278,8 +348,13 @@ export function useMapProgress(mapId) {
     }
   }
 
+  /**
+   * Exporta el estado actual del mapa en formato compacto `ATH1:<mapId>:<base64>`.
+   * @returns {string}
+   */
   function exportProgressCode() {
     const activeChecks = Object.keys(state.checks).filter(k => !!state.checks[k])
+    /** @type {SyncPayload} */
     const compactPayload = {
       v: 1,
       m: mapId,
@@ -293,20 +368,27 @@ export function useMapProgress(mapId) {
     return `ATH1:${mapId}:${utf8ToBase64(json)}`
   }
 
+  /**
+   * Valida defensivamente e importa un código `ATH1:` o JSON `SyncPayload` sin mutar
+   * el estado reactivo si cualquier verificación falla.
+   * @param {string} rawInput
+   * @returns {{ ok: boolean, error?: string }}
+   */
   function importProgressCode(rawInput) {
     const trimmed = String(rawInput || '').trim()
     if (!trimmed) {
       return { ok: false, error: 'Pega un código de sincronización válido.' }
     }
 
+    let parsed
     try {
-      let parsed
       if (trimmed.startsWith('ATH1:')) {
         const parts = trimmed.split(':')
-        if (parts.length < 3) {
-          return { ok: false, error: 'Formato de código táctico incompleto.' }
-        }
         const codeMapId = parts[1]
+        const b64 = parts.slice(2).join(':').trim()
+        if (parts.length < 3 || !codeMapId || !b64) {
+          return { ok: false, error: 'Formato de código táctico ATH1 incompleto o truncado.' }
+        }
         if (codeMapId !== mapId) {
           const otherMap = getMapById(codeMapId)
           return {
@@ -314,46 +396,116 @@ export function useMapProgress(mapId) {
             error: `Este código pertenece a "${otherMap?.name || codeMapId}", no a "${mapMeta?.name || mapId}".`
           }
         }
-        const b64 = parts.slice(2).join(':')
         parsed = JSON.parse(base64ToUtf8(b64))
       } else {
         parsed = JSON.parse(trimmed)
-        if (parsed.m && parsed.m !== mapId) {
-          return {
-            ok: false,
-            error: `El JSON pertenece al mapa "${parsed.m}", no a "${mapId}".`
-          }
-        }
       }
-
-      const def = buildDefaultState(mapMeta)
-      if (parsed.pc) {
-        state.playerCount = Math.min(4, Math.max(1, Number(parsed.pc) || def.playerCount))
-      }
-      if (Array.isArray(parsed.pl)) {
-        PLAYER_PALETTE.forEach((pal, i) => {
-          const nm = parsed.pl[i]
-          state.players[i].name = typeof nm === 'string' && nm.trim() ? nm.trim().slice(0, 16) : pal.defaultName
-        })
-      }
-      if (Array.isArray(parsed.c)) {
-        const nextChecks = {}
-        parsed.c.forEach(k => { nextChecks[k] = true })
-        state.checks = nextChecks
-      } else if (parsed.checks && typeof parsed.checks === 'object') {
-        state.checks = { ...parsed.checks }
-      }
-      if (parsed.a && typeof parsed.a === 'object') {
-        state.assignments = { ...def.assignments, ...parsed.a }
-      }
-      if (parsed.x && typeof parsed.x === 'object') {
-        state.extra = mergeExtra(def.extra, parsed.x)
-      }
-
-      return { ok: true }
     } catch {
-      return { ok: false, error: 'No se pudo decodificar el código. Verifica que esté copiado completo.' }
+      return { ok: false, error: 'No se pudo decodificar el código. Verifica que esté copiado completo y sin cortes.' }
     }
+
+    if (!isPlainObject(parsed)) {
+      return { ok: false, error: 'Estructura inválida: el código decodificado no es un objeto de progreso.' }
+    }
+
+    for (const ownKey of Object.getOwnPropertyNames(parsed)) {
+      if (FORBIDDEN_PROTO_KEYS.has(ownKey)) {
+        return { ok: false, error: 'Código rechazado por seguridad: contiene claves reservadas no permitidas.' }
+      }
+    }
+
+    if (parsed.v !== 1) {
+      return { ok: false, error: `Versión de código incompatible o no soportada (recibido v=${String(parsed.v ?? '?')}, se requiere v=1).` }
+    }
+
+    if (typeof parsed.m !== 'string' || parsed.m !== mapId) {
+      const otherMap = typeof parsed.m === 'string' ? getMapById(parsed.m) : null
+      return {
+        ok: false,
+        error: `Este código pertenece a "${otherMap?.name || parsed.m || 'otro mapa'}", no a "${mapMeta?.name || mapId}".`
+      }
+    }
+
+    // 1. Validar y acotar pc (1..4)
+    const def = buildDefaultState(mapMeta)
+    let nextPlayerCount = def.playerCount
+    if (parsed.pc !== undefined) {
+      if (typeof parsed.pc !== 'number' || !Number.isFinite(parsed.pc) || !Number.isInteger(parsed.pc)) {
+        return { ok: false, error: 'El número de jugadores (pc) del código es inválido.' }
+      }
+      nextPlayerCount = Math.min(4, Math.max(1, parsed.pc))
+    }
+
+    // 2. Validar y sanitizar pl (nombres de jugadores)
+    let nextPlayerNames = PLAYER_PALETTE.map(pal => pal.defaultName)
+    if (parsed.pl !== undefined) {
+      if (!Array.isArray(parsed.pl) || parsed.pl.length > 8 || !parsed.pl.every(item => typeof item === 'string')) {
+        return { ok: false, error: 'La lista de jugadores (pl) está corrupta o tiene tipos inválidos.' }
+      }
+      nextPlayerNames = PLAYER_PALETTE.map((pal, i) => {
+        const clean = (parsed.pl[i] || '').trim().slice(0, 16)
+        return clean || pal.defaultName
+      })
+    }
+
+    // 3. Validar c (arreglo de claves de progreso)
+    if (!Array.isArray(parsed.c) || parsed.c.length > 500) {
+      return { ok: false, error: 'La lista de objetivos marcados (c) falta o es inválida.' }
+    }
+    const nextChecks = {}
+    for (const key of parsed.c) {
+      if (typeof key !== 'string') {
+        return { ok: false, error: 'La lista de objetivos marcados (c) contiene elementos no textuales.' }
+      }
+      const cleanKey = key.trim()
+      if (!cleanKey || cleanKey.length > 64 || FORBIDDEN_PROTO_KEYS.has(cleanKey)) {
+        return { ok: false, error: 'La lista de objetivos marcados (c) contiene claves inválidas.' }
+      }
+      nextChecks[cleanKey] = true
+    }
+
+    // 4. Validar a (objeto plano de asignaciones válidas 'p1'..'p4'|'all')
+    const nextAssignments = { ...def.assignments }
+    if (parsed.a !== undefined) {
+      if (!isPlainObject(parsed.a)) {
+        return { ok: false, error: 'El registro de asignaciones (a) tiene un formato inválido.' }
+      }
+      for (const assignKey of Object.getOwnPropertyNames(parsed.a)) {
+        if (FORBIDDEN_PROTO_KEYS.has(assignKey) || !assignKey.trim() || assignKey.length > 64) {
+          return { ok: false, error: 'El registro de asignaciones (a) contiene claves no permitidas.' }
+        }
+        const rawAssign = parsed.a[assignKey]
+        const normalizedAssign = rawAssign === 'both' ? 'all' : rawAssign
+        if (typeof normalizedAssign !== 'string' || !VALID_ASSIGNMENTS.has(normalizedAssign)) {
+          return { ok: false, error: `Asignación de jugador inválida en "${assignKey}".` }
+        }
+        nextAssignments[assignKey] = normalizedAssign
+      }
+    }
+
+    // 5. Validar y sanitizar x (objeto plano libre de contaminación de prototipo)
+    let nextExtra = cloneDeep(def.extra)
+    if (parsed.x !== undefined) {
+      if (!isPlainObject(parsed.x)) {
+        return { ok: false, error: 'El estado de herramientas y puzzles (x) tiene un formato inválido.' }
+      }
+      const sanitizedExtra = sanitizeSafeJsonNode(parsed.x)
+      if (!sanitizedExtra.ok) {
+        return { ok: false, error: sanitizedExtra.error }
+      }
+      nextExtra = mergeExtra(def.extra, sanitizedExtra.value)
+    }
+
+    // Mutación atómica una vez superadas todas las validaciones
+    state.playerCount = nextPlayerCount
+    PLAYER_PALETTE.forEach((_, i) => {
+      state.players[i].name = nextPlayerNames[i]
+    })
+    state.checks = nextChecks
+    state.assignments = nextAssignments
+    state.extra = nextExtra
+
+    return { ok: true }
   }
 
   return {

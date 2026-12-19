@@ -1,5 +1,5 @@
 <script setup>
-import { ChevronDown, BookOpen } from 'lucide-vue-next'
+import { ChevronDown, BookOpen } from '@lucide/vue'
 import { ORIGINS_GUIDES } from '@/data/maps/origins/originsData'
 import { useMapProgress } from '@/composables/useMapProgress'
 import OriginsTacticalMap from './OriginsTacticalMap.vue'

@@ -53,13 +53,15 @@ Pasos para publicarlo en GitHub:
 
 ## 🧩 Guía Rápida: Cómo Agregar un Nuevo Mapa al Hub
 
-La arquitectura está orientada a datos para que incorporar un nuevo mapa (por ejemplo, `zetsubou-no-shima`) tome solo 4 pasos:
+La arquitectura modular con **Code-Splitting por mapa** (`v1.2.0`) permite incorporar un mapa nuevo (por ejemplo, `zetsubou-no-shima`) en 4 pasos sin inflar el bundle inicial del Hub:
 
-1. **Crear los datos del mapa:**
-   Añade `src/data/maps/zetsubou/znsData.js` definiendo sus pestañas (`ZNS_TABS`), claves rastreadas (`ZNS_TRACKED_KEYS`), pasos, armables y estado inicial (`ZNS_DEFAULT_EXTRA_STATE`).
-2. **Crear sus componentes modulares:**
-   Crea la carpeta `src/components/maps/zetsubou/` con su vista orquestadora `ZetsubouMapView.vue` (usando `<StickyMapHeader map-id="zetsubou-no-shima" />` y `useMapProgress('zetsubou-no-shima')`) junto a sus herramientas específicas.
-3. **Activar el mapa en el registro central:**
-   En `src/data/mapsRegistry.js`, cambia `status: 'coming-soon'` a `status: 'available'` en la entrada del mapa y conecta `tabs`, `trackedKeys`, `globalKeys` y `defaultExtra` (puedes añadir también su bloque `[data-theme="zetsubou"]` en `src/assets/main.css`).
-4. **Conectar la vista en el cargador dinámico:**
-   Registra `ZetsubouMapView` en el diccionario `mapViewComponents` dentro de `src/views/MapDetailView.vue`. ¡El Hub, las barras de progreso, el selector de 1–4 jugadores, el guardado en `localStorage` y la sincronización Base64 funcionarán automáticamente!
+1. **Crear el manifiesto ligero y los datos del mapa (`src/data/maps/zetsubou/`):**
+   - `znsMeta.js`: Define únicamente metadatos ligeros para el Hub y la cabecera (`ZNS_TABS` con iconos tree-shakeable `markRaw(Icon)` de `@lucide/vue`, `ZNS_TRACKED_KEYS`, `ZNS_GLOBAL_KEYS`, `ZNS_DEFAULT_ASSIGNMENTS` y `ZNS_DEFAULT_EXTRA_STATE`).
+   - `znsData.js` y `znsMapConfig.js`: Define fases, pasos, solucionadores y el plano 2D tipado con JSDoc (`@type {import('@/types/hub').TacticalMapConfig}`).
+   - **Cartografía rápida (`public/maps/` + `DEV: Coords`):** Si usas un plano base cenital, colócalo en `public/maps/zetsubou.webp` y declara `backgroundImage: 'maps/zetsubou.webp'` (resuelto automáticamente con `import.meta.env.BASE_URL` en local y GitHub Pages). Ejecuta `npm run dev` y activa el botón **`DEV: Coords`** en la barra del mapa para ver coordenadas `(x%, y%)` en vivo (incluso con zoom/pan) y copiar `{ x: XX.X, y: YY.Y }` al portapapeles con un clic.
+2. **Crear sus componentes modulares (`src/components/maps/zetsubou/`):**
+   Construye `ZetsubouMapView.vue` (montando `<StickyMapHeader map-id="zetsubou-no-shima" />` y `useMapProgress('zetsubou-no-shima')`) junto a sus herramientas interactivas y `<TacticalMapViewer />`.
+3. **Activar el manifiesto ligero en el registro central:**
+   En `src/data/mapsRegistry.js`, importa solo `znsMeta.js` (nunca `*Data.js` ni `*MapConfig.js`), cambia `status: 'coming-soon'` a `'available'` y enlaza `tabs`, `totalSteps`, `trackedKeys`, `globalKeys` y `defaultExtra`.
+4. **Registrar la vista con Lazy Loading (`defineAsyncComponent`):**
+   En `src/views/MapDetailView.vue`, añade la entrada en `mapViewComponents` usando `createAsyncMapView(() => import('@/components/maps/zetsubou/ZetsubouMapView.vue'))`. Vite generará un chunk independiente bajo demanda, mientras el Hub, el progreso en `localStorage`, la escuadra de 1–4 jugadores y la sincronización `ATH1:` funcionarán de inmediato.

@@ -10,7 +10,7 @@ import {
   ChevronRight,
   Radio,
   Crosshair
-} from 'lucide-vue-next'
+} from '@lucide/vue'
 import { useHubOverview } from '@/composables/useMapProgress'
 
 const { mapCardsSummary, stats, lastSessionMap } = useHubOverview()

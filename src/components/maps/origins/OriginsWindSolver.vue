@@ -1,5 +1,5 @@
 <script setup>
-import { Check } from 'lucide-vue-next'
+import { Check } from '@lucide/vue'
 import { WIND_RINGS, WIND_ORBS } from '@/data/maps/origins/originsData'
 import { useMapProgress } from '@/composables/useMapProgress'
 import PlayerAssignBadge from '@/components/ui/PlayerAssignBadge.vue'

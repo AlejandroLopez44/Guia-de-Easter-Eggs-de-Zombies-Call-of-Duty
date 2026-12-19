@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { Check, RotateCcw } from 'lucide-vue-next'
+import { Check, RotateCcw } from '@lucide/vue'
 import { DE_WISP_LOCATIONS } from '@/data/maps/derEisendrache/deData'
 import { useMapProgress } from '@/composables/useMapProgress'
 

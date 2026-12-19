@@ -1,5 +1,7 @@
 <script setup>
-import { Layers, Crosshair, Eye } from 'lucide-vue-next'
+import { Layers, Crosshair, Eye } from '@lucide/vue'
+
+const isDev = import.meta.env.DEV
 
 defineProps({
   title: {
@@ -41,10 +43,14 @@ defineProps({
   currentCategoryLabel: {
     type: String,
     default: ''
+  },
+  devCoordsActive: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['select-level', 'select-category', 'select-subgroup'])
+const emit = defineEmits(['select-level', 'select-category', 'select-subgroup', 'toggle-dev-coords'])
 </script>
 
 <template>
@@ -107,18 +113,34 @@ const emit = defineEmits(['select-level', 'select-category', 'select-subgroup'])
           <span>{{ cat.label }}</span>
         </button>
 
-        <!-- Botón Mostrar Todo -->
-        <button
-          type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold border transition active:scale-95 flex items-center gap-1.5 ml-auto"
-          :class="activeCategoryId === 'all'
-            ? 'bg-bo3/20 text-bo3-light border-bo3/65'
-            : 'bg-bunker border-white/10 text-neutral-400 hover:text-white'"
-          @click="emit('select-category', 'all')"
-        >
-          <Eye class="w-3.5 h-3.5" />
-          <span>Mostrar Todo</span>
-        </button>
+        <!-- Botón Mostrar Todo + Herramienta DEV opcional -->
+        <div class="ml-auto flex items-center gap-1.5">
+          <button
+            v-if="isDev"
+            type="button"
+            title="Modo Cartografía (solo desarrollo): muestra coordenadas % en vivo y copia { x, y } al hacer clic"
+            class="px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-bold border transition active:scale-95 flex items-center gap-1"
+            :class="devCoordsActive
+              ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/70 shadow-[0_0_12px_-3px_rgba(34,211,238,0.5)]'
+              : 'bg-obsidian/90 border-dashed border-white/20 text-neutral-400 hover:text-cyan-200 hover:border-cyan-400/50'"
+            @click="emit('toggle-dev-coords')"
+          >
+            <Crosshair class="w-3.5 h-3.5" />
+            <span>DEV: Coords</span>
+          </button>
+
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold border transition active:scale-95 flex items-center gap-1.5"
+            :class="activeCategoryId === 'all'
+              ? 'bg-bo3/20 text-bo3-light border-bo3/65'
+              : 'bg-bunker border-white/10 text-neutral-400 hover:text-white'"
+            @click="emit('select-category', 'all')"
+          >
+            <Eye class="w-3.5 h-3.5" />
+            <span>Mostrar Todo</span>
+          </button>
+        </div>
       </div>
 
       <!-- SUB-FILTRO / LEYENDA DE PIEZAS AGRUPADAS -->

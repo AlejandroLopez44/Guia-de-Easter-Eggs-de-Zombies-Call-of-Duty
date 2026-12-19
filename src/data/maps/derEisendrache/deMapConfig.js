@@ -3,6 +3,9 @@
 // Niveles: Vista Completa, Castillo Principal, Undercroft y Zona del Cohete
 // ============================================================================
 
+/** @typedef {import('@/types/hub').TacticalMapConfig} TacticalMapConfig */
+
+/** @type {TacticalMapConfig} */
 export const DE_MAP_CONFIG = {
   mapId: 'der-eisendrache',
   title: 'Plano Topográfico 2D — Der Eisendrache (Castillo Griffin)',

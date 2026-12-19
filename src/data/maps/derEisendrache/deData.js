@@ -3,13 +3,12 @@
 // Datos tácticos de las 7 fases, Arco Eléctrico, herramientas, Jefe y guías
 // ============================================================================
 
-export const DE_TABS = [
-  { id: 'tab-ruta', label: 'Ruta & Pasos', shortLabel: 'Ruta', icon: 'ListChecks' },
-  { id: 'tab-arco', label: 'Arco Eléctrico', shortLabel: 'Arco', icon: 'Zap' },
-  { id: 'tab-herramientas', label: 'Herramientas Rápidas', shortLabel: 'Tools', icon: 'Wrench' },
-  { id: 'tab-jefe', label: 'Jefe Final & Tips', shortLabel: 'Jefe', icon: 'ShieldAlert' },
-  { id: 'tab-mapa', label: 'Mapa & Guías', shortLabel: 'Mapa', icon: 'Map' }
-]
+export {
+  DE_TABS,
+  DE_ALL_STEP_KEYS,
+  DE_TRACKED_KEYS,
+  DE_DEFAULT_EXTRA_STATE
+} from './deMeta'
 
 export const DE_SYMBOLS = [
   {
@@ -328,38 +327,3 @@ export const DE_SURVIVAL_GUIDES = [
     body: 'Todos los jugadores deben pisar una placa azul con los Ragnarok DG-4 a la vez para entrar. Fase 1: Corre por el borde exterior; cuando el Guardián vaya al centro y brille con energía naranja/blanca, planta los DG-4 justo debajo de él y dispara flechas rápidas/cargadas o XM-53 a su pecho luminoso. Fase 2: Oleada de Panzers y perros; usa el Arco Eléctrico + escopeta y NO mates al último Panzer hasta que tus DG-4 estén 100% recargados con las almas de los perros (recoge el Max Ammo al final). Fase 3: Repite la trampa de DG-4; si el Guardián carga rayos en toda la sala y no tienes DG-4, ¡escóndete tras uno de los 4 pilares de piedra! Fase 4: Segunda oleada de Panzers + recarga completa de DG-4. Fase 5: Tercer y último ciclo de daño al pecho del Guardián; al volver a la Pirámide recoge la Llave de Invocación y colócala en la computadora junto a la Torre del Reloj.'
   }
 ]
-
-export const DE_ALL_STEP_KEYS = DE_PHASES.flatMap(p => p.steps.map(s => s.id))
-
-export const DE_TRACKED_KEYS = {
-  'tab-ruta': DE_ALL_STEP_KEYS,
-  'tab-arco': DE_PHASES.find(p => p.id === 'fase-2').steps.map(s => s.id),
-  'tab-jefe': DE_PHASES.find(p => p.id === 'fase-7').steps.map(s => s.id)
-}
-
-export const DE_DEFAULT_EXTRA_STATE = {
-  activeTab: 'tab-ruta',
-  safeCode: [],
-  simonSays: [null, null, null, null],
-  activeSimonSlot: 0,
-  wisps: {},
-  openPhases: {
-    'fase-1': true,
-    'fase-2': true,
-    'fase-3': true,
-    'fase-4': true,
-    'fase-5': true,
-    'fase-6': true,
-    'fase-7': true
-  },
-  onlyPending: false,
-  mapCategory: 'shield',
-  mapLevel: 'all-zones',
-  openGuides: {
-    dg_dragons: true,
-    dg_panzer: false,
-    dg_gums: false,
-    dg_wisps_simon: false,
-    dg_boss: false
-  }
-}

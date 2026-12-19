@@ -1,8 +1,8 @@
 # Aether Tactical Hub — Documento Maestro de Arquitectura (Vista 360°)
 
 > **Estado del documento:** Fuente de verdad viva (*Living Architecture Document*)  
-> **Versión actual documentada:** `v1.1.0` (Fase 1 del Roadmap — Refactorización de Visor 2D, Saneamiento y Tokens CSS)  
-> **Última actualización:** `2026-12-18`  
+> **Versión actual documentada:** `v1.2.0` (Fase 2 del Roadmap — Lazy Loading por Mapa, `@lucide/vue`, Contratos JSDoc y Cartografía `DEV: Coords`)  
+> **Última actualización:** `2026-12-19`  
 > **Repositorio:** `AlejandroLopez44/Guia-de-Easter-Eggs-de-Zombies-Call-of-Duty`  
 > **Producción:** `https://alejandrolopez44.github.io/Guia-de-Easter-Eggs-de-Zombies-Call-of-Duty/`
 
@@ -19,7 +19,7 @@
 - **Runtime (`dependencies`):**
   - `vue`: `^3.5.13` (Composition API con `<script setup>`).
   - `vue-router`: `^4.5.0`.
-  - `lucide-vue-next`: `^0.468.0` (iconografía de interfaz).
+  - `@lucide/vue`: `^1.94.0` (iconografía oficial modular y *tree-shakeable*, migrada desde `lucide-vue-next`).
 - **Build & Estilos (`devDependencies`):**
   - `vite`: `^6.0.5` + `@vitejs/plugin-vue`: `^5.2.1`.
   - `tailwindcss`: `^3.4.17` + `postcss`: `^8.4.49` + `autoprefixer`: `^10.4.20`.
@@ -28,12 +28,18 @@
   - `npm run build` → `vite build`
   - `npm run preview` → `vite preview`
 
-### Configuración de Build, Estilos, Router y CI/CD
-- **Vite ([`vite.config.js`](../vite.config.js)):**
+### Configuración de Build, Code-Splitting, Estilos, Router y CI/CD
+- **Vite y Code-Splitting ([`vite.config.js`](../vite.config.js)):**
   - Define alias `@` apuntando a `./src`.
-  - Usa función de configuración `defineConfig(({ mode }) => ...)` para evaluar:
+  - Usa `defineConfig(({ mode }) => ...)` para evaluar:
     `base: process.env.NODE_ENV === 'production' || mode === 'production' ? '/Guia-de-Easter-Eggs-de-Zombies-Call-of-Duty/' : '/'`.
   - *Particularidad técnica:* evaluar `mode === 'production'` garantiza que `npm run build` inyecte el subdirectorio de GitHub Pages incluso en entornos locales Windows/PowerShell donde `NODE_ENV` no esté exportado previamente, mientras que `npm run dev` sirve en `/`. En [`index.html`](../index.html) el favicon usa `%BASE_URL%favicon.svg`.
+  - **Desglose de Chunks en Producción (`v1.2.0`):** Gracias a los manifiestos ligeros (`*Meta.js`) y `defineAsyncComponent`, el bundle JS inicial bajó de **`360.08 kB`** (`110.95 kB` gzip en `v1.1.0`) a **`149.58 kB`** (`55.06 kB` gzip, **-58.5%**), dividiendo los mapas y el visor compartido en chunks asíncronos bajo demanda:
+    - `index-*.js`: `149.58 kB` (`gzip: 55.06 kB`) — Core Vue/Router, Dashboard (`HomeView`), store `useMapProgress` y catálogo ligero.
+    - `TacticalMapViewer-*.js`: `51.43 kB` (`gzip: 14.73 kB`) — Chunk compartido entre mapas (visor 2D + `StickyMapHeader` + modales).
+    - `DerEisendracheMapView-*.js`: `76.81 kB` (`gzip: 22.43 kB`) — Datos, geometría SVG y herramientas exclusivas de *Der Eisendrache*.
+    - `OriginsMapView-*.js`: `98.33 kB` (`gzip: 27.27 kB`) — Datos, geometría SVG y 4 solucionadores exclusivos de *Origins*.
+    - `index-*.css`: `42.14 kB` (`gzip: 7.93 kB`).
 - **Tailwind y CSS ([`tailwind.config.js`](../tailwind.config.js), [`postcss.config.js`](../postcss.config.js), [`src/assets/main.css`](../src/assets/main.css)):**
   - `darkMode: 'class'` activado permanentemente en `<html lang="es" class="dark">`.
   - Extiende `fontFamily` (`display`: *Chakra Petch* / *Cinzel*, `kronorium`: *Cinzel*, `sans`: *Inter*, `mono`: *JetBrains Mono*, cargadas desde Google Fonts) y colores semánticos basados en variables RGB (`bo3`, `bo3.hover`, `bo3.light`, `accent`, `accentSec`, `mapSub`) junto con superficies (`obsidian`, `bunker`, `bunkerHover`).
@@ -50,17 +56,18 @@
 
 ### Historial de Git y evolución reciente
 - **`e621bfe` (`v1.0.0` — Línea base en producción):** Scaffolding Vue 3 + Vite + Tailwind + Hash Router, store `useMapProgress`, migración 100% de *Origins* y *Der Eisendrache*, re-tematización Naranja BO3, visor topográfico 2D y pipeline de GitHub Pages.
-- **`v1.1.0` (Fase 1 del Roadmap):** Descomposición modular de `TacticalMapViewer.vue` en 3 subcomponentes + `useSvgPanZoom.js` (Pointer Events unificados, matemática 1:1 de paneo, zoom con rueda al cursor, pinch-to-zoom táctil y umbral anti-click de 5 px), desacoplamiento declarativo de geometría (`highlightOnCategory`), eliminación definitiva de `reference/` y constantes huérfanas en `originsData.js`, y armonización completa de tokens semánticos CSS/Tailwind.
+- **`2378f38` (`v1.1.0` — Fase 1 del Roadmap):** Descomposición modular de `TacticalMapViewer.vue` en 3 subcomponentes + `useSvgPanZoom.js` (Pointer Events unificados, matemática 1:1 de paneo, zoom con rueda al cursor, pinch-to-zoom táctil y umbral anti-click de 5 px), desacoplamiento declarativo de geometría (`highlightOnCategory`), eliminación definitiva de `reference/` y constantes huérfanas en `originsData.js`, y armonización completa de tokens semánticos CSS/Tailwind.
+- **`v1.2.0` (Fase 2 del Roadmap):** Code-splitting por mapa (`originsMeta.js`, `deMeta.js` y `defineAsyncComponent` con estados HUD de carga/error en `MapDetailView.vue`), migración completa a `@lucide/vue` con desacoplamiento de iconos en `StickyMapHeader.vue`, contratos JSDoc centralizados en `src/types/hub.js`, validación defensiva atómica anti-prototype-pollution en `importProgressCode()`, modo desarrollador `DEV: Coords` (`import.meta.env.DEV`) y resolución segura de planos en `public/maps/` con `BASE_URL`.
 
 ### Estado funcional por mapa y módulo
 
 | Módulo / Mapa | Estado | Alcance implementado |
 | :--- | :--- | :--- |
-| **Hub Principal (`/`)** | **100% Activo** | Hero con métricas globales, tarjeta de reanudación rápida de última partida, filtros por disponibilidad y grid de 6 mapas. |
-| **Gestión Escuadra & Sync** | **100% Activo** | Selector 1–4 jugadores, nombres editables, rotación de asignaciones, guardado auto en `localStorage`, reset aislado por mapa y Export/Import en código Base64 (`ATH1:...`) o JSON. |
-| **Origins (`/map/origins`)** | **100% Activo** | 5 pestañas, 58 checks globales + 15 checks de ruta + sub-checks de puzzles, 4 solucionadores gráficos/Web Audio, 8 pasos EE, plano 2D de 2 niveles (68 pines, 6 capas) y 4 guías. |
-| **Der Eisendrache (`/map/der-eisendrache`)** | **100% Activo** | 5 pestañas, 54 pasos en 7 fases con filtro *Solo pendientes*, guía dedicada del Arco Eléctrico, 3 herramientas rápidas (Caja Fuerte, Simón Dice, 8 Wisps), plano 2D de 4 vistas (47 pines, 7 capas) y 5 guías + modal de chicles. |
-| **Zetsubou No Shima** | **Placeholder (`coming-soon`)** | Metadatos en registro (DLC 2, dificultad, highlights) + tarjeta bloqueada en Hub + vista fallback de expediente clasificado si se navega a `/map/zetsubou-no-shima`. |
+| **Hub Principal (`/`)** | **100% Activo** | Hero con métricas globales desde `localStorage` sin descargar chunks de mapas, reanudación rápida de última partida, filtros y grid de 6 mapas. |
+| **Gestión Escuadra & Sync** | **100% Activo** | Selector 1–4 jugadores, nombres editables, rotación de asignaciones, guardado auto en `localStorage`, reset aislado por mapa y Export/Import blindado en código Base64 (`ATH1:...`) o JSON. |
+| **Origins (`/map/origins`)** | **100% Activo (Chunk Async)** | 5 pestañas, 58 checks globales + 15 checks de ruta + sub-checks de puzzles, 4 solucionadores gráficos/Web Audio, 8 pasos EE, plano 2D de 2 niveles (68 pines, 6 capas) y 4 guías. |
+| **Der Eisendrache (`/map/der-eisendrache`)** | **100% Activo (Chunk Async)** | 5 pestañas, 54 pasos en 7 fases con filtro *Solo pendientes*, guía dedicada del Arco Eléctrico, 3 herramientas rápidas (Caja Fuerte, Simón Dice, 8 Wisps), plano 2D de 4 vistas (47 pines, 7 capas) y 5 guías + modal de chicles. |
+| **Zetsubou No Shima** | **Placeholder (`coming-soon`)** | Metadatos ligeros en registro (DLC 2, dificultad, highlights) + tarjeta bloqueada en Hub + vista fallback de expediente clasificado si se navega a `/map/zetsubou-no-shima`. |
 | **Gorod Krovi** | **Placeholder (`coming-soon`)** | Igual que arriba (DLC 3). |
 | **Revelations** | **Placeholder (`coming-soon`)** | Igual que arriba (DLC 4). |
 | **Moon** | **Placeholder (`coming-soon`)** | Igual que arriba (Zombies Chronicles). |
@@ -69,110 +76,120 @@
 
 ## 3. Organización de archivos y tamaño
 
-Árbol completo del repositorio en `v1.1.0` (excluyendo `node_modules`, `dist` y `.git`) con conteo físico exacto de líneas:
+Árbol completo del repositorio en `v1.2.0` (excluyendo `node_modules`, `dist` y `.git`) con conteo físico de líneas:
 
 ```text
 Guia-de-Easter-Eggs-de-Zombies-Call-of-Duty/
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml                         (57 líneas — Pipeline CI/CD a GitHub Pages)
+│       └── deploy.yml                         (56 líneas — Pipeline CI/CD a GitHub Pages)
 ├── docs/
 │   └── ARCHITECTURE.md                        (Documento maestro de arquitectura y evolución 360°)
 ├── public/
-│   └── favicon.svg                            (7 líneas — Icono SVG naranja BO3)
+│   ├── maps/
+│   │   └── .gitkeep                           (Directorio reservado para planos cenitales WebP/SVG)
+│   └── favicon.svg                            (6 líneas — Icono SVG naranja BO3)
 ├── src/
 │   ├── assets/
-│   │   └── main.css                           (147 líneas — Tokens RGB BO3, sub-acentos por mapa y utilidades HUD)
+│   │   └── main.css                           (146 líneas — Tokens RGB BO3, sub-acentos por mapa y utilidades HUD)
 │   ├── components/
 │   │   ├── layout/
-│   │   │   ├── ResetMapModal.vue              (71 líneas — Modal confirmación de reinicio por mapa)
-│   │   │   ├── StickyMapHeader.vue            (289 líneas — Barra superior fija: progreso, 1-4J, sync y tabs)
-│   │   │   └── SyncProgressModal.vue          (170 líneas — Modal exportar/importar código ATH1 Base64/JSON)
+│   │   │   ├── ResetMapModal.vue              (70 líneas — Modal confirmación de reinicio por mapa)
+│   │   │   ├── StickyMapHeader.vue            (279 líneas — Barra superior fija con iconos desacoplados, 1-4J y sync)
+│   │   │   └── SyncProgressModal.vue          (169 líneas — Modal exportar/importar código ATH1 Base64/JSON)
 │   │   ├── maps/
 │   │   │   ├── derEisendrache/
-│   │   │   │   ├── DeBossTipsTab.vue          (160 líneas — Tab 4 DE: checklist Fase 7 + reglas Boss + chicles)
-│   │   │   │   ├── DeMapGuidesTab.vue         (91 líneas — Tab 5 DE: TacticalMapViewer sync Wisps + 5 guías)
-│   │   │   │   ├── DeQuickToolsTab.vue        (41 líneas — Tab 3 DE: contenedor Caja Fuerte, Simón y Wisps)
-│   │   │   │   ├── DerEisendracheMapView.vue  (138 líneas — Orquestador DE: tabs, deep-links y modal chicles)
-│   │   │   │   ├── DeRouteStepsTab.vue        (292 líneas — Tab 1 DE: acordeón 7 fases, filtros y saltos)
-│   │   │   │   ├── DeSafeCodeTool.vue         (94 líneas — Herramienta código de 3 símbolos Caja Fuerte)
-│   │   │   │   ├── DeSimonSaysTool.vue        (99 líneas — Anotador interactivo 4 pantallas Simón Dice)
-│   │   │   │   ├── DeStormBowTab.vue          (153 líneas — Tab 2 DE: forja Arco Eléctrico, hogueras y urnas)
-│   │   │   │   ├── DeSymbolIcon.vue           (39 líneas — Renderizador SVG de 4 símbolos DE)
-│   │   │   │   └── DeWispsTracker.vue         (95 líneas — Checklist 8 ubicaciones Wisps + contador 0/4)
+│   │   │   │   ├── DeBossTipsTab.vue          (159 líneas — Tab 4 DE: checklist Fase 7 + reglas Boss + chicles)
+│   │   │   │   ├── DeMapGuidesTab.vue         (90 líneas — Tab 5 DE: TacticalMapViewer sync Wisps + 5 guías)
+│   │   │   │   ├── DeQuickToolsTab.vue        (40 líneas — Tab 3 DE: contenedor Caja Fuerte, Simón y Wisps)
+│   │   │   │   ├── DerEisendracheMapView.vue  (137 líneas — Orquestador async DE: tabs, deep-links y modal chicles)
+│   │   │   │   ├── DeRouteStepsTab.vue        (291 líneas — Tab 1 DE: acordeón 7 fases, filtros y saltos)
+│   │   │   │   ├── DeSafeCodeTool.vue         (93 líneas — Herramienta código de 3 símbolos Caja Fuerte)
+│   │   │   │   ├── DeSimonSaysTool.vue        (98 líneas — Anotador interactivo 4 pantallas Simón Dice)
+│   │   │   │   ├── DeStormBowTab.vue          (152 líneas — Tab 2 DE: forja Arco Eléctrico, hogueras y urnas)
+│   │   │   │   ├── DeSymbolIcon.vue           (38 líneas — Renderizador SVG de 4 símbolos DE)
+│   │   │   │   └── DeWispsTracker.vue         (94 líneas — Checklist 8 ubicaciones Wisps + contador 0/4)
 │   │   │   ├── origins/
-│   │   │   │   ├── OriginsEasterEggTab.vue    (215 líneas — Tab 4 Origins: 8 pasos Little Lost Girl + Rain Fire)
-│   │   │   │   ├── OriginsFireSolver.vue      (155 líneas — Solucionador Fuego: 4 calderos + plano SVG Iglesia)
-│   │   │   │   ├── OriginsIceSolver.vue       (135 líneas — Solucionador Hielo: Base 3→4 + contador + 3 tumbas)
-│   │   │   │   ├── OriginsLightningSolver.vue (235 líneas — Solucionador Rayo: Piano Web Audio + 7 brújulas)
-│   │   │   │   ├── OriginsMapGuidesTab.vue    (57 líneas — Tab 5 Origins: plano 2D + 4 guías colapsables)
-│   │   │   │   ├── OriginsMapView.vue         (68 líneas — Orquestador Origins: 5 pestañas y deep-links)
-│   │   │   │   ├── OriginsRouteTab.vue        (165 líneas — Tab 1 Origins: ruta 5 fases en paralelo J1/J2)
-│   │   │   │   ├── OriginsSetupTab.vue        (297 líneas — Tab 2 Origins: Gens 1-6, armables, cajas, G-Strikes)
-│   │   │   │   ├── OriginsStavesTab.vue       (127 líneas — Tab 3 Origins: selector 4 bastones + anillos excav.)
-│   │   │   │   ├── OriginsTacticalMap.vue     (20 líneas — Wrapper de TacticalMapViewer para Origins)
-│   │   │   │   └── OriginsWindSolver.vue      (116 líneas — Solucionador Viento: SVG 4 anillos + 3 bolas humo)
+│   │   │   │   ├── OriginsEasterEggTab.vue    (214 líneas — Tab 4 Origins: 8 pasos Little Lost Girl + Rain Fire)
+│   │   │   │   ├── OriginsFireSolver.vue      (154 líneas — Solucionador Fuego: 4 calderos + plano SVG Iglesia)
+│   │   │   │   ├── OriginsIceSolver.vue       (134 líneas — Solucionador Hielo: Base 3→4 + contador + 3 tumbas)
+│   │   │   │   ├── OriginsLightningSolver.vue (234 líneas — Solucionador Rayo: Piano Web Audio + 7 brújulas)
+│   │   │   │   ├── OriginsMapGuidesTab.vue    (56 líneas — Tab 5 Origins: plano 2D + 4 guías colapsables)
+│   │   │   │   ├── OriginsMapView.vue         (67 líneas — Orquestador async Origins: 5 pestañas y deep-links)
+│   │   │   │   ├── OriginsRouteTab.vue        (164 líneas — Tab 1 Origins: ruta 5 fases en paralelo J1/J2)
+│   │   │   │   ├── OriginsSetupTab.vue        (296 líneas — Tab 2 Origins: Gens 1-6, armables, cajas, G-Strikes)
+│   │   │   │   ├── OriginsStavesTab.vue       (126 líneas — Tab 3 Origins: selector 4 bastones + anillos excav.)
+│   │   │   │   ├── OriginsTacticalMap.vue     (19 líneas — Wrapper de TacticalMapViewer para Origins)
+│   │   │   │   └── OriginsWindSolver.vue      (115 líneas — Solucionador Viento: SVG 4 anillos + 3 bolas humo)
 │   │   │   └── shared/
 │   │   │       ├── mapViewer/
-│   │   │       │   ├── MapFilterBar.vue       (161 líneas — Niveles, filtros de capa, Mostrar Todo y subgrupos)
-│   │   │       │   ├── MapMarkerPanel.vue     (119 líneas — Ficha del pin activo, check sync e índice de puntos)
-│   │   │       │   └── MapSvgStage.vue        (520 líneas — ⚠️ >400L: Lienzo CAD SVG de 10 capas + controles zoom)
-│   │   │       └── TacticalMapViewer.vue      (188 líneas — Orquestador liviano del visor 2D)
+│   │   │       │   ├── MapFilterBar.vue       (182 líneas — Niveles, filtros, Mostrar Todo, subgrupos y botón DEV: Coords)
+│   │   │       │   ├── MapMarkerPanel.vue     (118 líneas — Ficha del pin activo, check sync e índice de puntos)
+│   │   │       │   └── MapSvgStage.vue        (627 líneas — ⚠️ >400L: Lienzo CAD SVG de 10 capas + HUD DEV: Coords)
+│   │   │       └── TacticalMapViewer.vue      (211 líneas — Orquestador liviano del visor 2D + resolución BASE_URL)
 │   │   └── ui/
-│   │       ├── DotSymbolSvg.vue               (66 líneas — SVG dinámico puntos/círculos ternarios y cuaternarios)
-│   │       └── PlayerAssignBadge.vue          (49 líneas — Botón para rotar asignación entre jugadores activos)
+│   │       ├── DotSymbolSvg.vue               (65 líneas — SVG dinámico puntos/círculos ternarios y cuaternarios)
+│   │       └── PlayerAssignBadge.vue          (48 líneas — Botón para rotar asignación entre jugadores activos)
 │   ├── composables/
-│   │   ├── useMapProgress.js                  (445 líneas — ⚠️ >400L: Store reactivo, localStorage, 1-4J y sync)
+│   │   ├── useMapProgress.js                  (596 líneas — ⚠️ >400L: Store reactivo, localStorage, 1-4J y sync blindado)
 │   │   └── useSvgPanZoom.js                   (295 líneas — Pointer Events 1:1, wheel zoom al cursor y pinch táctil)
 │   ├── data/
 │   │   ├── maps/
 │   │   │   ├── derEisendrache/
-│   │   │   │   ├── deData.js                  (366 líneas — Fases, 54 pasos, símbolos, wisps y guías de DE)
-│   │   │   │   └── deMapConfig.js             (430 líneas — ⚠️ >400L: Geometría SVG 3 sectores y 47 pines DE)
+│   │   │   │   ├── deData.js                  (329 líneas — Fases, 54 pasos, símbolos, wisps y guías de DE)
+│   │   │   │   ├── deMapConfig.js             (432 líneas — ⚠️ >400L: Geometría SVG 3 sectores y 47 pines DE)
+│   │   │   │   └── deMeta.js                  (66 líneas — Manifiesto ligero DE: tabs, iconos markRaw y claves)
 │   │   │   └── origins/
-│   │   │       ├── originsData.js             (423 líneas — ⚠️ >400L: Fases, piezas, tablas puzzles y guías Origins)
-│   │   │       └── originsMapConfig.js        (454 líneas — ⚠️ >400L: Geometría SVG 2 niveles y 68 pines Origins)
-│   │   └── mapsRegistry.js                    (166 líneas — Catálogo central de 6 mapas del Hub)
+│   │   │       ├── originsData.js             (352 líneas — Fases, piezas, tablas puzzles y guías Origins)
+│   │   │       ├── originsMapConfig.js        (456 líneas — ⚠️ >400L: Geometría SVG 2 niveles y 68 pines Origins)
+│   │   │       └── originsMeta.js             (86 líneas — Manifiesto ligero Origins: tabs, iconos y asignaciones)
+│   │   └── mapsRegistry.js                    (181 líneas — Catálogo ligero de 6 mapas sin imports pesados)
 │   ├── router/
-│   │   └── index.js                           (30 líneas — Configuración Vue Router Hash mode)
+│   │   └── index.js                           (29 líneas — Configuración Vue Router Hash mode)
+│   ├── types/
+│   │   └── hub.js                             (155 líneas — Contratos JSDoc centrales de mapas, visor 2D y Sync)
 │   ├── views/
-│   │   ├── HomeView.vue                       (322 líneas — Dashboard principal del Hub)
-│   │   └── MapDetailView.vue                  (68 líneas — Cargador dinámico /map/:id y fallback clasificado)
-│   ├── App.vue                                (22 líneas — Shell raíz e inyección de data-theme)
-│   └── main.js                                (9 líneas — Punto de montaje de la app)
-├── .gitignore                                 (8 líneas)
-├── index.html                                 (17 líneas — Entrada HTML y carga de Google Fonts)
-├── package.json                               (25 líneas)
-├── package-lock.json                          (2472 líneas)
-├── postcss.config.js                          (7 líneas)
-├── README.md                                  (66 líneas — Documentación local, Pages y extensión de mapas)
-├── tailwind.config.js                         (33 líneas)
-└── vite.config.js                             (16 líneas)
+│   │   ├── HomeView.vue                       (321 líneas — Dashboard principal del Hub)
+│   │   └── MapDetailView.vue                  (136 líneas — Cargador asíncrono defineAsyncComponent + HUD loading/error)
+│   ├── App.vue                                (21 líneas — Shell raíz e inyección de data-theme)
+│   └── main.js                                (8 líneas — Punto de montaje de la app)
+├── .gitignore                                 (7 líneas)
+├── index.html                                 (16 líneas — Entrada HTML y carga de Google Fonts)
+├── package.json                               (24 líneas)
+├── package-lock.json                          (2470 líneas)
+├── postcss.config.js                          (6 líneas)
+├── README.md                                  (67 líneas — Documentación local, Pages y extensión lazy-loaded)
+├── tailwind.config.js                         (32 líneas)
+└── vite.config.js                             (15 líneas)
 ```
 
 **Resumen de archivos >400 líneas:**
-- Tras descomponer `TacticalMapViewer.vue` (reducido de 880 a **188 líneas**), el único template declarativo >400L es [`MapSvgStage.vue`](../src/components/maps/shared/mapViewer/MapSvgStage.vue) (**520 líneas**, dedicado exclusivamente al marcado puro de las 10 capas SVG y `<defs>`). Los otros cuatro archivos >400L son catálogos de datos o estado: [`originsMapConfig.js`](../src/data/maps/origins/originsMapConfig.js) (454L), [`useMapProgress.js`](../src/composables/useMapProgress.js) (445L), [`deMapConfig.js`](../src/data/maps/derEisendrache/deMapConfig.js) (430L) y [`originsData.js`](../src/data/maps/origins/originsData.js) (423L, reducido en 50 líneas al depurar constantes legacy).
+- Al extraer `originsMeta.js` y `deMeta.js`, [`originsData.js`](../src/data/maps/origins/originsData.js) bajó a **352 líneas** (<400L). Solo quedan 4 archivos >400L con responsabilidades cohesivas: [`MapSvgStage.vue`](../src/components/maps/shared/mapViewer/MapSvgStage.vue) (**627L**, marcado declarativo de las 10 capas SVG + HUD `DEV: Coords` eliminado en producción), [`useMapProgress.js`](../src/composables/useMapProgress.js) (**596L**, store multi-mapa + validador defensivo `ATH1:`), [`originsMapConfig.js`](../src/data/maps/origins/originsMapConfig.js) (**456L**) y [`deMapConfig.js`](../src/data/maps/derEisendrache/deMapConfig.js) (**432L**).
 
 ---
 
-## 4. Referencias utilizadas y activos estáticos (`public/`)
+## 4. Referencias utilizadas y convención de planos (`public/maps/`)
 
-- **Carpeta `reference/`:** **Eliminada en `v1.1.0`**. Los dos prototipos HTML originales (`origins_centro_t_ctico_d_o_bo3_zombies.html` y `der_eisendrache_tracker_easter_egg_solo.html`, ~148 KB) fueron retirados tras completar y validar el 100% de su migración a componentes modulares y archivos de datos. Ningún módulo del proyecto referencia `reference/`.
+- **Carpeta `reference/`:** **Eliminada en `v1.1.0`**. Ningún módulo referencia archivos legacy.
 - **En `public/`:**
-  1. [`public/favicon.svg`](../public/favicon.svg) (0.5 KB, emblema vectorial con rayo en `#ff6a00` / `#ffb347`). No existen imágenes rasterizadas en `public/`.
-- **Origen de los planos 2D:** Los planos topográficos de ambos mapas están implementados como **vectores SVG puros** en `originsMapConfig.js` y `deMapConfig.js` (trazados a partir de planos arquitectónicos de referencia), manteniendo en `MapSvgStage.vue` el nodo `<image v-if="resolvedBgImage">` listo para superponer capturas cenitales WebP/SVG en futuros mapas.
+  1. [`public/favicon.svg`](../public/favicon.svg) (0.5 KB, emblema vectorial con rayo en `#ff6a00` / `#ffb347`).
+  2. [`public/maps/.gitkeep`](../public/maps/.gitkeep): Directorio estándar para alojar planos cenitales estáticos (`*.webp`, `*.svg`, `*.png`) de nuevos mapas.
+- **Resolución segura de `backgroundImage` con `BASE_URL`:** `TacticalMapViewer.vue` incluye `resolvePublicAssetUrl(rawPath)`, que respeta URLs absolutas (`https://`, `data:`, `blob:`) y antepone automáticamente `import.meta.env.BASE_URL` a rutas relativas (ej. `backgroundImage: 'maps/zetsubou.webp'`), garantizando carga correcta tanto en `npm run dev` (`/maps/...`) como en GitHub Pages (`/Guia-de-Easter-Eggs-de-Zombies-Call-of-Duty/maps/...`).
 
 ---
 
-## 5. Arquitectura de datos, estado y escalabilidad
+## 5. Arquitectura de datos, Lazy Loading, contratos JSDoc y estado
 
-### Esquema del Registro Central ([`src/data/mapsRegistry.js`](../src/data/mapsRegistry.js))
-`MAPS_REGISTRY` es un arreglo de descriptores de mapas que alimenta el Dashboard, la cabecera, las barras de progreso y la inicialización del store:
+### Contratos Tipados Centrales ([`src/types/hub.js`](../src/types/hub.js))
+Archivo de definiciones JSDoc (`@typedef`) con cero costo en runtime que documenta y tipa en el IDE las 10 estructuras nucleares del Hub: `MapTabConfig`, `MapDescriptor`, `MapCameraBox`, `MapLevel`, `MapCategoryGroup`, `MapCategory`, `MapShotTarget`, `MapMarker`, `MapGeometryLayer`, `TacticalMapConfig`, `SquadPlayer`, `MapProgressState` y `SyncPayload`. Referenciado en `mapsRegistry.js`, `useMapProgress.js`, `TacticalMapViewer.vue`, `originsMapConfig.js` y `deMapConfig.js`.
+
+### Catálogo Ligero y Desacoplado ([`src/data/mapsRegistry.js`](../src/data/mapsRegistry.js))
+Para evitar empaquetar textos de guías, puzzles o geometrías SVG en el arranque del Hub, `mapsRegistry.js` importa **únicamente** los manifiestos ligeros (`originsMeta.js`, `deMeta.js`):
 
 ```js
-// Esquema y ejemplo resumido de una entrada en MAPS_REGISTRY
+// Esquema resumido de MapDescriptor en MAPS_REGISTRY (v1.2.0)
 {
-  id: 'origins',                              // Slug de ruta (/map/:id) y sufijo en localStorage
+  id: 'origins',
   name: 'Origins',
   subtitle: 'Sitio de Excavación 64 • Norte de Francia (1918)',
   easterEggName: 'Little Lost Girl',
@@ -182,133 +199,89 @@ Guia-de-Easter-Eggs-de-Zombies-Call-of-Duty/
   difficultyDuo: 'Alta',
   recommendedPlayers: '2 Jugadores (Dúo Táctico)',
   supportedPlayers: '1–4 Jugadores',
-  defaultPlayers: 2,                          // Jugadores iniciales al crear el store (1..4)
-  theme: 'origins',                           // Valor inyectado en [data-theme="..."] en App.vue
+  defaultPlayers: 2,
+  theme: 'origins',
   accentPreview: '#ff6a00',
   secondaryPreview: '#ffb347',
   status: 'available',                        // 'available' | 'coming-soon'
   summary: '...',
   highlights: ['4 Solucionadores Bastones', '...'],
-  tabs: [{ id: 'tab-ruta', label: 'Ruta Guiada', shortLabel: 'Ruta', icon: 'Compass' }],
+  tabs: [{ id: 'tab-ruta', label: 'Ruta Guiada', shortLabel: 'Ruta', icon: markRaw(Compass) }],
+  totalSteps: 58,
   trackedKeys: { 'tab-setup': ['gen1', '...'], 'tab-bastones': ['up_ice', '...'] },
-  globalKeys: ['gen1', '...', 'ee_8'],        // Lista plana de IDs que calculan el % global del mapa
+  globalKeys: ['gen1', '...', 'ee_8'],
   defaultAssignments: { staff_ice: 'p1', ee_p3: 'all' },
   defaultExtra: { activeTab: 'tab-ruta', puzzles: { ... }, mapCategory: 'shield', mapLevel: 'surface' }
 }
 ```
 
-### Esquema de Datos por Mapa (`src/data/maps/<mapa>/`)
-Cada mapa activo separa sus datos en **dos archivos**:
-1. **`*Data.js`** (`originsData.js`, `deData.js`): Constantes de negocio para pestañas, checklists cronológicos (con metadatos opcionales `jump: { tab, el, staff, mapCategory, mapLevel, guide, label }`), tablas de puzzles y textos de guías.
-2. **`*MapConfig.js`** (`originsMapConfig.js`, `deMapConfig.js`): Configuración declarativa consumida por `TacticalMapViewer.vue`:
+### División en 3 Módulos de Datos por Mapa (`src/data/maps/<mapa>/`)
+1. **`*Meta.js`** (`originsMeta.js`, `deMeta.js`): Manifiesto ultraligero (~2 KB) con `*_TABS` (pasando componentes de `@lucide/vue` envueltos en `markRaw()` para tree-shaking limpio), `*_TRACKED_KEYS`, `*_GLOBAL_KEYS`, `*_DEFAULT_ASSIGNMENTS` y `*_DEFAULT_EXTRA_STATE`.
+2. **`*Data.js`** (`originsData.js`, `deData.js`): Fases cronológicas, pasos detallados, deep-links, tablas de puzzles y guías tácticas (empaquetado solo en el chunk asíncrono del mapa).
+3. **`*MapConfig.js`** (`originsMapConfig.js`, `deMapConfig.js`): Geometría SVG 2D, niveles, categorías y marcadores porcentuales `0–100` (empaquetado solo en el chunk asíncrono del mapa).
 
-```js
-// Esquema resumido de *MapConfig.js
-{
-  mapId: 'origins',
-  title: '...',
-  subtitle: '...',
-  canvasWidth: 1000,
-  canvasHeight: 580,
-  backgroundImage: '',
-  levels: [
-    { id: 'surface', label: 'Superficie / Trincheras', geometryLayer: 'surface', camera: { x: 0, y: 0, w: 1000, h: 580 } }
-  ],
-  categories: [
-    { id: 'shield', label: 'Escudo', color: '#ff6a00', groups: [{ id: 'p1', label: 'Pieza 1...', color: '#ff6a00' }] }
-  ],
-  geometry: {
-    surface: {
-      sectorFrames: [], grounds: [...], ledges: [...], structures: [...], stairs: [...],
-      // Soporte declarativo genérico de resaltado al activar una categoría (sin hardcode en el visor):
-      footprints: [{ x: 682, y: 284, w: 34, h: 66, highlightOnCategory: 'robotsTank' }],
-      labels: [...], categoryVectors: { robotsTank: [...] }
-    }
-  },
-  markers: [
-    {
-      id: 'ort_seal', geometryLayer: 'surface',
-      category: 'robotsTank', group: 'odin', groupLabel: 'Paso 3 • Rain Fire',
-      short: 'RF', x: 48, y: 7.5, color: '#ef4444', zone: 'Exterior Gen 5',
-      title: '...', desc: '...', checkKey: 'ee_3',
-      shotTarget: { x: 56.5, y: 4.5, label: 'SELLO', color: '#ef4444' }
-    }
-  ]
-}
-```
+### Carga Asíncrona de Vistas ([`src/views/MapDetailView.vue`](../src/views/MapDetailView.vue))
+`MapDetailView.vue` envuelve cada mapa activo con `createAsyncMapView(loader)` basado en `defineAsyncComponent`:
+- Muestra `MapChunkLoading` (panel HUD BO3 con indicador pulsante `DESENCRIPTANDO EXPEDIENTE 935...` tras `delay: 80ms`).
+- En caso de fallo de red, renderiza `MapChunkError` con botón `Reintentar` (`retry()`) y enlace de retorno al Hub.
 
-### Gestión de Estado y Persistencia ([`src/composables/useMapProgress.js`](../src/composables/useMapProgress.js))
-- **Singleton reactivo en memoria:** Objeto `const mapStores = reactive({})` indexado por `mapId`, con hidratación perezosa (`ensureStore(mapId)`) y `watch(..., { deep: true })` hacia `localStorage`.
-- **Claves en `localStorage`:** `aether_hub_progress_<mapId>` y `aether_hub_last_map`. `mergeExtra()` conserva total retrocompatibilidad con estados previos almacenados en navegadores de usuarios.
-- **Manejo de 1 a 4 jugadores y asignaciones:** `PLAYER_PALETTE` de 4 slots (`p1` Cian `#22d3ee`, `p2` Naranja `#fb923c`, `p3` Esmeralda `#34d399`, `p4` Púrpura `#c084fc`) + `all` (`#d4a359`). Degradación limpia sin pérdida de datos al reducir `playerCount`.
-- **Reset aislado y Sync:** `resetMapProgress(keepPlayers = true)` reinicia solo el mapa activo; `exportProgressCode()` / `importProgressCode()` operan con cadenas compactas `ATH1:<mapId>:<base64>` (o JSON crudo) validadas por mapa.
+### Gestión de Estado, Persistencia y Validación Defensiva Sync ([`src/composables/useMapProgress.js`](../src/composables/useMapProgress.js))
+- **Singleton reactivo y claves intactas:** `aether_hub_progress_<mapId>` y `aether_hub_last_map` en `localStorage`. `useHubOverview()` calcula en el Dashboard `EE Completados`, `Pasos Marcados` y `%` de cada tarjeta leyendo únicamente `localStorage` + `*Meta.js`.
+- **Validación defensiva atómica en `importProgressCode(rawInput)`:**
+  1. Decodifica `ATH1:<mapId>:<base64>` o JSON crudo y verifica que el resultado sea un objeto plano (`isPlainObject`).
+  2. Exige versión exacta `v === 1` y coincidencia estricta de mapa (`m === mapId`), devolviendo errores descriptivos en español si difieren.
+  3. Valida y acota `pc` (entero finito `1..4`), sanitiza `pl` (arreglo de strings recortados a `<= 16` caracteres), valida `c` (arreglo de strings no vacíos `<= 64` caracteres) y verifica `a` (objeto plano con valores exclusivos `'p1'|'p2'|'p3'|'p4'|'all'`, normalizando `'both'` legacy a `'all'`).
+  4. Escanea y clona recursivamente `x` mediante `sanitizeSafeJsonNode()` rechazando cualquier propiedad propia `__proto__`, `constructor` o `prototype` (protección contra *prototype pollution*) y limitando profundidad/tamaño.
+  5. **Mutación atómica:** Si cualquier regla falla, **no muta ninguna propiedad del estado activo**.
 
 ### Pasos exactos requeridos hoy para agregar un mapa nuevo
-1. Crear `src/data/maps/<nuevoMapa>/<mapa>Data.js` y `<mapa>MapConfig.js`.
-2. Crear `src/components/maps/<nuevoMapa>/<NuevoMapa>MapView.vue` (montando `<StickyMapHeader :map-id="..." />`) y sus pestañas/solucionadores.
-3. En [`src/data/mapsRegistry.js`](../src/data/mapsRegistry.js), cambiar `status: 'coming-soon'` a `'available'` y enlazar `tabs`, `trackedKeys`, `globalKeys` y `defaultExtra`.
-4. En [`src/views/MapDetailView.vue`](../src/views/MapDetailView.vue), registrar `<NuevoMapa>MapView` en `mapViewComponents`.
+1. Crear `src/data/maps/<nuevoMapa>/<mapa>Meta.js` (tabs con `markRaw(Icon)` de `@lucide/vue` + claves), `<mapa>Data.js` y `<mapa>MapConfig.js` (usando `public/maps/<mapa>.webp` y `DEV: Coords` si aplica).
+2. Crear `src/components/maps/<nuevoMapa>/<NuevoMapa>MapView.vue` y sus herramientas.
+3. En [`src/data/mapsRegistry.js`](../src/data/mapsRegistry.js), importar solo `<mapa>Meta.js`, cambiar `status` a `'available'` y conectar sus metadatos ligeros.
+4. En [`src/views/MapDetailView.vue`](../src/views/MapDetailView.vue), registrar `createAsyncMapView(() => import('@/components/maps/<nuevoMapa>/<NuevoMapa>MapView.vue'))`.
 
 ---
 
 ## 6. Dashboard (Home), Layout y Sistema de Diseño
 
-### Dashboard Principal ([`src/views/HomeView.vue`](../src/views/HomeView.vue))
-- **Top HUD Strip:** Barra superior `CALL OF DUTY: BLACK OPS III // ZOMBIES TACTICAL HUD` (`HUD v2.1`).
-- **Hero Táctico:** 3 métricas reactivas (`EE Completados`, `Pasos Marcados`, `Operaciones`) + tarjeta de **Operación en Curso / Despliegue Rápido** apuntando a `lastSessionMap`.
-- **Filtros y Grid:** Filtros `Todos (6)`, `Disponibles (2)`, `Próximamente (4)` y tarjetas con expediente, DLC, nombre del EE, dificultad `Solo`/`Dúo`, jugadores recomendados, highlights y progreso en vivo.
-
-### Cabecera Fija (`sticky`) y Comportamiento Responsive ([`src/components/layout/StickyMapHeader.vue`](../src/components/layout/StickyMapHeader.vue))
-- Fija en `sticky top-0 z-40` con retorno al Hub, progreso global, controles de escuadra `1J–4J` (en línea en `≥1280px / xl`; colapsados en cajón desplegable `showPlayersDrawer` en `< xl`), slot `#extra-actions`, `Sync`, `Reiniciar` y barra horizontal deslizable con las 5 pestañas y sus contadores `done/total`.
-
-### Sistema de Diseño y Tokens Armonizados ([`tailwind.config.js`](../tailwind.config.js), [`src/assets/main.css`](../src/assets/main.css))
-- **Superficies oscuras:** `obsidian` (`#08090c`), `bunker` (`#101217`), `bunkerHover` (`#171b22`), paneles `.tactical-panel` y `.tactical-panel-accent`.
-- **Tokens Semánticos RGB Naranja BO3 (con soporte nativo de opacidad en Tailwind, ej. `bg-bo3/20`, `border-bo3/55`, `text-bo3-light`):**
-  - `--bo3-rgb: 255 106 0` → `bo3` / `accent` (`#ff6a00`)
-  - `--bo3-hover-rgb: 255 140 26` → `bo3-hover` / `accentSec` (`#ff8c1a`)
-  - `--bo3-light-rgb: 255 179 71` → `bo3-light` (`#ffb347`)
-- **Sub-acento contextual por mapa (`--map-subaccent-rgb` → `mapSub`):** Configurado sin duplicar las variables principales en `:root` (`hub`: `34 211 238` Cian 115; `origins`: `212 163 89` Latón 1918; `der-eisendrache`: `56 189 248` Azul Tormenta).
-- **Colores funcionales reservados a gameplay:** Esmeralda `#10b981` (completado), Hielo/Eléctrico `#38bdf8`, Rayo/Guardián `#a855f7`, Fuego/Dragón `#ef4444`, Viento `#eab308`, piezas de armables (`#ff6a00`, `#22d3ee`, `#22c55e`) y colores de jugador.
+- **Dashboard Principal ([`src/views/HomeView.vue`](../src/views/HomeView.vue)):** Top HUD Strip BO3, Hero con 3 métricas reactivas, tarjeta de Despliegue Rápido (`lastSessionMap`), filtros por estado y grid de 6 mapas.
+- **Cabecera Fija Desacoplada ([`src/components/layout/StickyMapHeader.vue`](../src/components/layout/StickyMapHeader.vue)):** En `v1.2.0` se eliminó el diccionario cerrado de 7 iconos; `resolveTabIcon(tab.icon)` renderiza directamente el componente `@lucide/vue` provisto por cada `*Meta.js` (con `Compass` como fallback seguro), permitiendo que futuros mapas usen cualquier icono sin editar `StickyMapHeader.vue` ni romper el tree-shaking.
+- **Tokens Semánticos BO3 ([`tailwind.config.js`](../tailwind.config.js), [`src/assets/main.css`](../src/assets/main.css)):** Superficies `obsidian` (`#08090c`), `bunker` (`#101217`), `bunkerHover` (`#171b22`), tokens RGB `bo3` (`255 106 0`), `bo3-hover` (`255 140 26`), `bo3-light` (`255 179 71`) y sub-acento `--map-subaccent-rgb` por mapa.
 
 ---
 
-## 7. Inventario de vistas, mapas tácticos y herramientas interactivas
+## 7. Inventario de vistas, mapas tácticos y Modo Cartografía (`DEV: Coords`)
 
 ### Arquitectura Modular del Visor Topográfico 2D (`TacticalMapViewer` + `useSvgPanZoom`)
-Descompuesto en `v1.1.0` en 4 piezas desacopladas y 100% agnósticas del mapa:
-1. **[`src/composables/useSvgPanZoom.js`](../src/composables/useSvgPanZoom.js) (295 líneas):**
-   - **Pointer Events unificados:** `pointerdown`, `pointermove`, `pointerup`, `pointercancel` con `touch-action: none` en el SVG y `setPointerCapture` diferido hasta superar el umbral de arrastre.
-   - **Matemática 1:1 de Paneo:** Normaliza `deltaX` y `deltaY` multiplicando por `currentViewBox.w / svgRect.width` y `currentViewBox.h / svgRect.height`, aplicando *clamping* exacto a los bordes de `baseCamera`.
-   - **Zoom con rueda al cursor + Pinch-to-Zoom:** `onWheel` (`@wheel.prevent`) ancla bajo el cursor la coordenada SVG exacta durante el escalado (`100%`–`260%`), y el rastreo de 2 punteros permite *pinch-to-zoom* + paneo simultáneo en pantallas táctiles.
-   - **Umbral anti-click (~5 px):** `shouldSuppressClick()` evita seleccionar pines accidentalmente al arrastrar el mapa.
-2. **[`src/components/maps/shared/mapViewer/MapFilterBar.vue`](../src/components/maps/shared/mapViewer/MapFilterBar.vue) (161 líneas):** Selector de niveles con contador de pines, barra de categorías en modo limpio + `Mostrar Todo` y sub-barra cromática de grupos (`groups`).
-3. **[`src/components/maps/shared/mapViewer/MapSvgStage.vue`](../src/components/maps/shared/mapViewer/MapSvgStage.vue) (520 líneas):** Renderiza las 10 capas SVG ordenadas, controles flotantes de zoom/reset, tooltip de hover en escritorio y evaluación declarativa `isGeoHighlighted(item)` (`highlightOnCategory` / `highlightOnCategories`).
-4. **[`src/components/maps/shared/mapViewer/MapMarkerPanel.vue`](../src/components/maps/shared/mapViewer/MapMarkerPanel.vue) (119 líneas):** Ficha detallada del marcador activo, botón bidireccional *Marcar como Completado* (`checkKey`) e índice clicable de puntos en vista.
-5. **[`src/components/maps/shared/TacticalMapViewer.vue`](../src/components/maps/shared/TacticalMapViewer.vue) (188 líneas):** Orquestador liviano que mantiene intacto el contrato externo de props/emits (incluyendo auto-salto de nivel cuando una categoría solo tiene pines en otra vista).
+1. **[`src/composables/useSvgPanZoom.js`](../src/composables/useSvgPanZoom.js) (295 líneas):** Pointer Events unificados, matemática 1:1 de paneo, `onWheel` centrado en el cursor, *pinch-to-zoom* táctil (`100%`–`260%`), umbral anti-click de 5 px y exposición reactiva de `currentBox` (`{ vx, vy, vw, vh }`).
+2. **[`src/components/maps/shared/mapViewer/MapFilterBar.vue`](../src/components/maps/shared/mapViewer/MapFilterBar.vue) (182 líneas):** Selector de niveles, filtros de capa, `Mostrar Todo`, subgrupos cromáticos y botón discreto **`DEV: Coords`** (`v-if="isDev"`).
+3. **[`src/components/maps/shared/mapViewer/MapSvgStage.vue`](../src/components/maps/shared/mapViewer/MapSvgStage.vue) (627 líneas):**
+   - Renderiza las 10 capas SVG ordenadas, controles flotantes de zoom/reset, tooltip de hover y resaltado declarativo `isGeoHighlighted(item)`.
+   - **Modo Desarrollador de Cartografía (`import.meta.env.DEV`):** Al activar `DEV: Coords`, cambia el cursor a `crosshair`, proyecta la posición del puntero mediante `svgEl.getScreenCTM().inverse()` (con fallback a `currentBox`) hacia coordenadas porcentuales exactas `(0.0% – 100.0%)` respetando cualquier nivel de zoom, pan o cámara de subzona, muestra un HUD flotante con `X% • Y% | layer | zone`, y al hacer clic intercepta eventos de pines para copiar `{ x: XX.X, y: YY.Y }` al portapapeles con confirmación visual `"✓ Copiado"`. Todo el bloque queda eliminado (*dead-code eliminated*) en el bundle de producción.
+4. **[`src/components/maps/shared/mapViewer/MapMarkerPanel.vue`](../src/components/maps/shared/mapViewer/MapMarkerPanel.vue) (118 líneas):** Ficha del marcador activo, botón bidireccional *Marcar como Completado* e índice clicable de puntos visibles.
+5. **[`src/components/maps/shared/TacticalMapViewer.vue`](../src/components/maps/shared/TacticalMapViewer.vue) (211 líneas):** Orquestador liviano con resolución `BASE_URL` para `backgroundImage` y auto-salto de nivel.
 
-### Mapa 1: Origins ([`OriginsMapView.vue`](../src/components/maps/origins/OriginsMapView.vue)) — 5 Pestañas Fijas
-- `Ruta Guiada` (5 fases, 15 checks, 15 deep-links), `Setup & Armables` (44 checks), `Bastones` (4 solucionadores aislados: Hielo Base 3→4, Rayo Piano Web Audio + 7 brújulas, Fuego calderos + plano SVG Iglesia, Viento 4 anillos + 3 bolas, más Anillos de Excavación), `Pasos EE` (8 pasos *Little Lost Girl* + *Rain Fire*) y `Mapa & Guías` (2 niveles, 68 pines en 6 capas con resaltado declarativo de huellas + 4 guías).
-
-### Mapa 2: Der Eisendrache ([`DerEisendracheMapView.vue`](../src/components/maps/derEisendrache/DerEisendracheMapView.vue)) — 5 Pestañas Fijas + Modal Rápido
-- `Ruta & Pasos` (7 fases, 54 pasos, filtro *Solo pendientes*, saltos rápidos), `Arco Eléctrico` (3 hogueras/urnas, wall-run y deep-link a líneas de tiro 2D), `Herramientas Rápidas` (Caja Fuerte, Simón Dice 4 pantallas y 8 Wisps), `Jefe Final & Tips` (Fase 7 + reglas de arena + Chicles) y `Mapa & Guías` (4 vistas, 47 pines en 7 capas con sincronización bidireccional de Wisps `wisp:w1..w8` + 5 guías).
+### Mapas Activos (Chunks Asíncronos)
+- **Origins ([`OriginsMapView.vue`](../src/components/maps/origins/OriginsMapView.vue)):** 5 pestañas (`Ruta Guiada`, `Setup & Armables`, `Bastones` con 4 solucionadores gráficos/Web Audio, `Pasos EE`, `Mapa & Guías` con 68 pines y 4 guías).
+- **Der Eisendrache ([`DerEisendracheMapView.vue`](../src/components/maps/derEisendrache/DerEisendracheMapView.vue)):** 5 pestañas (`Ruta & Pasos` 54 checks, `Arco Eléctrico`, `Herramientas Rápidas` con Caja Fuerte/Simón Dice/8 Wisps, `Jefe Final & Tips`, `Mapa & Guías` con 47 pines y 5 guías + modal de chicles).
 
 ---
 
 ## 8. Autodiagnóstico técnico y puntos de mejora detectados (Backlog Arquitectónico)
 
-### Resueltos en `v1.1.0`
-- ~~**Tamaño monolítico de `TacticalMapViewer.vue` (880L), limitaciones táctiles/escala en el Pan y acoplamiento `robotsTank`:**~~ **[RESUELTO en `v1.1.0`]** — Dividido en `useSvgPanZoom.js` + 3 subcomponentes (`MapFilterBar`, `MapSvgStage`, `MapMarkerPanel`) + orquestador de 188 líneas, con Pointer Events, paneo 1:1, wheel zoom al cursor, pinch-to-zoom táctil y resaltado declarativo `highlightOnCategory`.
-- ~~**Archivos y constantes residuales (`reference/` y exports v1 en `originsData.js`):**~~ **[RESUELTO en `v1.1.0`]** — Eliminada la carpeta `reference/` (~148 KB) y depurados `ORIGINS_MAP_LAYERS`, `ORIGINS_MAP_POINTS`, `mapLayers` y `selectedMapPoint`.
-- ~~**Valores hexadecimales arbitrarios del tema BO3 y duplicación en `[data-theme]`:**~~ **[RESUELTO en `v1.1.0`]** — Migrados todos los templates `.vue` a tokens semánticos (`bo3`, `bo3-hover`, `bo3-light`) sobre variables RGB únicas en `:root` + `--map-subaccent-rgb` por mapa.
+### Resueltos en `v1.1.0` (Fase 1 — Puntos 2, 4 y 5)
+- ~~**Punto 2 — Tamaño monolítico de `TacticalMapViewer.vue` (880L), limitaciones táctiles/escala en el Pan y acoplamiento `robotsTank`:**~~ **[RESUELTO en `v1.1.0`]** — Dividido en `useSvgPanZoom.js` + 3 subcomponentes + orquestador liviano, con Pointer Events, paneo 1:1, wheel zoom al cursor, pinch-to-zoom táctil y resaltado declarativo `highlightOnCategory`.
+- ~~**Punto 4 — Archivos y constantes residuales (`reference/` y exports v1 en `originsData.js`):**~~ **[RESUELTO en `v1.1.0`]** — Eliminada la carpeta `reference/` (~148 KB) y depuradas las constantes huérfanas de Origins.
+- ~~**Punto 5 — Valores hexadecimales arbitrarios del tema BO3 y duplicación en `[data-theme]`:**~~ **[RESUELTO en `v1.1.0`]** — Migrados todos los templates `.vue` a tokens semánticos (`bo3`, `bo3-hover`, `bo3-light`) sobre variables RGB únicas en `:root` + `--map-subaccent-rgb`.
 
-### Pendientes para siguientes fases (Fase 2+)
-1. **Ausencia de Code-Splitting / Lazy Loading por mapa:**
-   - [`mapsRegistry.js`](../src/data/mapsRegistry.js) y [`MapDetailView.vue`](../src/views/MapDetailView.vue) aún importan estáticamente los módulos de cada mapa activo. Conviene separar los metadatos ligeros del catálogo para el Hub y cargar vistas/datos pesados bajo demanda (`defineAsyncComponent` / dynamic `import()`) antes de incorporar *Zetsubou No Shima*, *Gorod Krovi*, *Revelations* y *Moon*.
-2. **Escalabilidad de autoría de mapas 2D (Polígonos hechos a mano):**
-   - Para escalar a 10+ mapas rápidamente, aprovechar `backgroundImage` con planos SVG/WebP estáticos en `public/maps/` y añadir una utilidad `import.meta.env.DEV` en `MapSvgStage.vue` que al hacer clic copie coordenadas porcentuales `{ x, y }` al portapapeles.
-3. **Acoplamientos menores de iconos, paquete Lucide y contratos/tipado:**
-   - `StickyMapHeader.vue` usa un mapa cerrado de 7 iconos y `lucide-vue-next@0.468.0` está deprecado en npm en favor de `@lucide/vue`.
-   - Evaluar validación de esquemas (JSDoc tipado / TypeScript / Zod) para `mapsRegistry`, `*MapConfig` y payloads de `importProgressCode()`.
+### Resueltos en `v1.2.0` (Fase 2 — Puntos 1, 3 y 6)
+- ~~**Punto 1 — Ausencia de Code-Splitting / Lazy Loading por mapa:**~~ **[RESUELTO en `v1.2.0`]** — Extraídos manifiestos ligeros (`originsMeta.js`, `deMeta.js`) para `mapsRegistry.js` y configurada carga asíncrona con `defineAsyncComponent` en `MapDetailView.vue`, reduciendo el bundle JS inicial de `360.08 kB` a `149.58 kB` (-58.5%) y aislando cada mapa en su propio chunk.
+- ~~**Punto 3 — Escalabilidad de autoría de mapas 2D (herramienta de coordenadas y planos base):**~~ **[RESUELTO en `v1.2.0`]** — Implementado el modo `DEV: Coords` (`import.meta.env.DEV`) en `MapFilterBar.vue` / `MapSvgStage.vue` con cálculo exacto bajo zoom/pan y copiado `{ x, y }` al portapapeles, junto con `public/maps/` y resolución automática de `import.meta.env.BASE_URL`.
+- ~~**Punto 6 — Acoplamiento de iconos en cabecera, paquete `lucide-vue-next` deprecado y contratos/validación Sync:**~~ **[RESUELTO en `v1.2.0`]** — Migrado todo el proyecto a `@lucide/vue`, eliminado el diccionario cerrado de iconos en `StickyMapHeader.vue`, creados los contratos JSDoc en `src/types/hub.js` y blindado `importProgressCode()` con validación atómica de esquema y protección contra contaminación de prototipo.
+
+### Pendientes / Evolución Futura (Fase 3+)
+- **Expansión de contenido (Nuevos Mapas BO3):** Implementar sobre la nueva arquitectura lazy-loaded los módulos completos de *Zetsubou No Shima*, *Gorod Krovi*, *Revelations* y *Moon* usando `public/maps/` + `DEV: Coords`.
+- **Tests unitarios automatizados (Vitest):** Añadir suite ligera de pruebas sobre `useMapProgress.js` (migraciones, `exportProgressCode` / `importProgressCode` defensivo) y `useSvgPanZoom.js`.
 
 ---
 
@@ -318,4 +291,5 @@ Descompuesto en `v1.1.0` en 4 piezas desacopladas y 100% agnósticas del mapa:
 | :--- | :--- | :--- |
 | `2026-12-18` | `v1.0.0` (`e621bfe`) | **Línea base inicial desplegada en GitHub Pages:** Arquitectura Vue 3 + Vite + Tailwind CSS + Hash Router; store reactivo `useMapProgress` (1–4J, `localStorage`, sync `ATH1` Base64); estética HUD Black Ops 3 Naranja Táctico; visor `TacticalMapViewer.vue` con planos 2D multi-nivel; mapas completos **Origins** y **Der Eisendrache** + 4 mapas `coming-soon`. |
 | `2026-12-18` | `v1.0.1` (Docs) | Creación de [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) como fuente de verdad viva (Vista 360°) del repositorio. |
-| `2026-12-18` | `v1.1.0` (Fase 1) | **Refactorización del Visor 2D, Saneamiento y Tokens Semánticos:** (1) Creación de `useSvgPanZoom.js` con Pointer Events, paneo normalizado 1:1, wheel zoom al cursor, pinch-to-zoom a 2 dedos y umbral de arrastre de 5 px; (2) descomposición de `TacticalMapViewer.vue` (880L → 188L) en `MapFilterBar.vue`, `MapSvgStage.vue` y `MapMarkerPanel.vue`; (3) reemplazo del hardcode `robotsTank` por resaltado declarativo `highlightOnCategory` en `originsMapConfig.js`; (4) eliminación de la carpeta legacy `reference/` (~148 KB) y constantes huérfanas v1 en `originsData.js`; (5) armonización de variables CSS RGB (`--bo3-*`, `--map-subaccent-rgb`) y migración de templates `.vue` a tokens semánticos de Tailwind (`bo3`, `bo3-hover`, `bo3-light`). |
+| `2026-12-18` | `v1.1.0` (`2378f38`) | **Fase 1 — Refactorización del Visor 2D, Saneamiento y Tokens Semánticos:** (1) Creación de `useSvgPanZoom.js` con Pointer Events, paneo normalizado 1:1, wheel zoom al cursor, pinch-to-zoom a 2 dedos y umbral de arrastre de 5 px; (2) descomposición de `TacticalMapViewer.vue` (880L → 188L) en `MapFilterBar.vue`, `MapSvgStage.vue` y `MapMarkerPanel.vue`; (3) reemplazo del hardcode `robotsTank` por resaltado declarativo `highlightOnCategory` en `originsMapConfig.js`; (4) eliminación de la carpeta legacy `reference/` (~148 KB) y constantes huérfanas v1 en `originsData.js`; (5) armonización de variables CSS RGB (`--bo3-*`, `--map-subaccent-rgb`) y migración de templates `.vue` a tokens semánticos de Tailwind (`bo3`, `bo3-hover`, `bo3-light`). |
+| `2026-12-19` | `v1.2.0` (Fase 2) | **Fase 2 — Lazy Loading por Mapa, `@lucide/vue`, Contratos JSDoc y `DEV: Coords`:** (1) Extracción de manifiestos ligeros `originsMeta.js` y `deMeta.js` para `mapsRegistry.js` + carga diferida `defineAsyncComponent` en `MapDetailView.vue` con estados HUD BO3 (reducción del chunk JS principal de `360.08 kB` a `149.58 kB`, -58.5%); (2) migración de `lucide-vue-next` a `@lucide/vue` (`^1.94.0`) y desacoplamiento de iconos tree-shakeable (`markRaw`) en `StickyMapHeader.vue`; (3) creación de contratos JSDoc en `src/types/hub.js` y blindaje atómico de `importProgressCode()` contra versiones/mapas incompatibles, tipos inválidos y *prototype pollution*; (4) modo desarrollador `DEV: Coords` (`import.meta.env.DEV`, eliminado en producción) con cálculo porcentual exacto bajo pan/zoom y copiado al portapapeles, más directorio `public/maps/` con resolución `import.meta.env.BASE_URL`. |

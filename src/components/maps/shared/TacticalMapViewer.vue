@@ -4,7 +4,16 @@ import MapFilterBar from './mapViewer/MapFilterBar.vue'
 import MapSvgStage from './mapViewer/MapSvgStage.vue'
 import MapMarkerPanel from './mapViewer/MapMarkerPanel.vue'
 
+/**
+ * @typedef {import('@/types/hub').TacticalMapConfig} TacticalMapConfig
+ * @typedef {import('@/types/hub').MapLevel} MapLevel
+ * @typedef {import('@/types/hub').MapMarker} MapMarker
+ */
+
+const isDev = import.meta.env.DEV
+
 const props = defineProps({
+  /** @type {import('vue').PropType<TacticalMapConfig>} */
   config: { type: Object, required: true },
   backgroundImage: { type: String, default: '' },
   activeCategoryProp: { type: String, default: '' },
@@ -22,6 +31,7 @@ const activeLevelId = ref(props.activeLevelProp || props.config.levels[0]?.id ||
 const activeCategoryId = ref(props.activeCategoryProp || props.config.categories[0]?.id || 'all')
 const activeSubGroup = ref('all')
 const selectedMarkerId = ref(null)
+const devCoordsActive = ref(false)
 
 watch(() => props.activeCategoryProp, val => {
   if (val && val !== activeCategoryId.value) {
@@ -93,8 +103,20 @@ const activeVectors = computed(() => {
     : (vecMap[activeCategoryId.value] || [])
 })
 
+function resolvePublicAssetUrl(rawPath) {
+  const trimmed = String(rawPath || '').trim()
+  if (!trimmed) return ''
+  if (/^(https?:\/\/|data:|blob:)/i.test(trimmed)) return trimmed
+  const baseUrl = import.meta.env.BASE_URL || '/'
+  if (trimmed.startsWith(baseUrl)) return trimmed
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
+  return `${normalizedBase}${trimmed.replace(/^\/+/, '')}`
+}
+
 const availableGroups = computed(() => currentCategory.value?.groups || [])
-const resolvedBgImage = computed(() => props.backgroundImage || props.config.backgroundImage || '')
+const resolvedBgImage = computed(() =>
+  resolvePublicAssetUrl(props.backgroundImage || props.config.backgroundImage || '')
+)
 
 const selectedMarker = computed(() => {
   if (selectedMarkerId.value) {
@@ -145,9 +167,11 @@ function selectCategory(catId) {
       :available-groups="availableGroups"
       :active-sub-group="activeSubGroup"
       :current-category-label="currentCategory?.label || ''"
+      :dev-coords-active="isDev && devCoordsActive"
       @select-level="selectLevel"
       @select-category="selectCategory"
       @select-subgroup="grpId => (activeSubGroup = grpId)"
+      @toggle-dev-coords="devCoordsActive = !devCoordsActive"
     />
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
@@ -160,11 +184,14 @@ function selectCategory(catId) {
           :base-camera="baseCamera"
           :resolved-bg-image="resolvedBgImage"
           :current-geometry="currentGeometry"
+          :active-geometry-layer="currentLevel?.geometryLayer || 'default'"
+          :active-filter-zone="currentLevel?.filterZone || ''"
           :active-category-id="activeCategoryId"
           :active-vectors="activeVectors"
           :visible-markers="visibleMarkers"
           :selected-marker-id="selectedMarker?.id || null"
           :checked-ids="checkedIds"
+          :dev-coords-active="isDev && devCoordsActive"
           @select-marker="m => (selectedMarkerId = m.id)"
         />
       </div>

@@ -280,6 +280,7 @@ export function useSvgPanZoom(svgElRef, baseCameraRef, canvasWidthRef) {
     zoom,
     pan,
     isPanning,
+    currentBox,
     computedViewBox,
     pinScale,
     zoomIn,

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { Check } from 'lucide-vue-next'
+import { Check } from '@lucide/vue'
 import { STAFF_TABS_META } from '@/data/maps/origins/originsData'
 import { useMapProgress } from '@/composables/useMapProgress'
 import OriginsIceSolver from './OriginsIceSolver.vue'

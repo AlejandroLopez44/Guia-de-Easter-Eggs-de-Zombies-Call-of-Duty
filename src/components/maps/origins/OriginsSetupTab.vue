@@ -1,5 +1,5 @@
 <script setup>
-import { Check } from 'lucide-vue-next'
+import { Check } from '@lucide/vue'
 import {
   ORIGINS_GENERATORS,
   ORIGINS_SHIELD_PARTS,
