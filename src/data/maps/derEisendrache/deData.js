@@ -248,50 +248,106 @@ export const STORM_BOW_BONFIRES = [
   }
 ]
 
-// Guía de Chicles y Supervivencia (Pestaña 4 & Modal rápido)
-export const DE_TIPS_GUIDE = {
+// Configuración estructurada de Loadout, GobbleGums y Perks para Der Eisendrache
+/** @type {import('@/types/hub').MapLoadoutConfig} */
+export const DE_LOADOUT = {
+  title: 'Loadout Táctico y GobbleGums — Der Eisendrache',
+  subtitle: 'Equipamiento óptimo para Castillo Griffin y la arena del Guardián Corrupto (Solo y Dúo).',
   classicGums: [
     {
       name: 'Peligro Cercano (Danger Closest)',
-      desc: 'El mejor para la Boss Fight. Anula por completo el daño de las granadas de choque del Panzer Soldat.'
+      mode: 'Solo / Dúo',
+      desc: 'El mejor chicle gratuito para la Boss Fight: anula al 100% el daño explosivo y aturdimiento de las cargas del Panzer Soldat.'
     },
     {
       name: 'A Plena Vista (In Plain Sight)',
-      desc: '2 cargas de invisibilidad; ideal para hacer Simón Dice tranquilo o revivir/escapar de un rincón.'
+      mode: 'Solo / Dúo',
+      desc: '2 cargas de 10s de invisibilidad; ideal para completar Simón Dice sin presión o revivir a tu compañero en la arena.'
+    },
+    {
+      name: 'Antítesis Alquímica (Alchemical Antithesis)',
+      mode: 'Solo / Dúo',
+      desc: 'Convierte puntos en flechas del Arco del Relámpago durante 60s (2 activaciones) para cargar las 4 estaciones del Guardián.'
     },
     {
       name: 'Siempre en Movimiento (Anywhere But Here!)',
-      desc: 'Botón de pánico instantáneo si te acorralan.'
+      mode: 'Solo',
+      desc: 'Botón de escape instantáneo si quedas encerrado en Undercroft o en el búnker del Cohete.'
     }
   ],
   megaGums: [
     {
-      name: 'Después del Sabor (Aftertaste) / Cerca de la Muerte (Near Death Experience)',
-      desc: 'En solitario, Near Death Experience te hace prácticamente inmortal en la Boss Fight si tienes Quick Revive.'
+      name: 'Cerca de la Muerte (Near Death Experience)',
+      mode: 'Solo / Dúo',
+      desc: 'Inmortalidad práctica durante 3 rondas en la Boss Fight (en Solo basta llevar Quick Revive; en Dúo basta mantenerse cerca).'
     },
     {
       name: 'Adicto a las Ventajas (Perkaholic) / Soda Fountain',
-      desc: 'Te ahorra muchos puntos y rondas en el setup.'
+      mode: 'Solo / Dúo',
+      desc: 'Ahorra más de 10.000 puntos de setup y libera rondas tempranas para forjar los arcos antes de Ronda 10.'
     },
     {
-      name: 'Giro de Compras (Shopping Free) / Liquidez',
-      desc: 'Permite abrir todo el mapa y empezar los dragones en ronda 1-2.'
+      name: 'Giro de Compras (Shopping Free)',
+      mode: 'Dúo',
+      desc: 'Permite abrir hasta Electricidad/Undercroft y alimentar los 3 dragones entre Ronda 1 y Ronda 3.'
+    },
+    {
+      name: 'Ojos Inactivos (Idle Eyes) / Después del Sabor (Aftertaste)',
+      mode: 'Solo / Dúo',
+      desc: 'Idle Eyes congela toda la arena para asegurar ciclos de daño limpios al pecho del Guardián; Aftertaste conserva Perks tras caer.'
     }
   ],
-  soloTips: [
+  priorityPerks: [
     {
-      name: 'Controla las rondas',
-      desc: 'Intenta entrar a la Boss Fight antes de la ronda 20 para que los Panzers tengan menos vida.'
+      name: 'Juggernog',
+      badge: 'Pasillo Spawn → Torre',
+      desc: 'Prioridad absoluta tras encender la electricidad para resistir golpes de perros, esqueletos y el Panzer de Ronda 12.'
     },
     {
-      name: 'Arma anti-Panzer',
-      desc: 'Una KRM-262, Brecci 205 o Haymaker 12 mejorada (Pack-a-Punch) derrite a los Panzers en segundos si les disparas al núcleo amarillo del pecho tras atraparlos con un disparo cargado del Arco del Relámpago.'
+      name: 'Quick Revive',
+      mode: 'Solo / Dúo',
+      desc: 'Auto-reanimación indispensable en Solo (y requisito de Near Death Experience); reanimación ultrarrápida en Dúo.'
     },
     {
-      name: 'Ataque eléctrico del Jefe',
-      desc: 'Cuando el Guardián cargue electricidad en el centro, si tus Ragnarok DG-4 no están listos, corre inmediatamente detrás de uno de los 4 pilares de piedra para no morir al instante.'
+      name: 'Double Tap II / Speed Cola',
+      badge: 'Muralla / Iglesia',
+      desc: 'Double Tap II duplica el DPS de tu escopeta anti-Panzer (KRM-262 / Brecci); Speed Cola acelera recarga y tensado.'
+    },
+    {
+      name: 'Stamin-Up',
+      badge: 'Sala Electricidad',
+      desc: 'Velocidad clave para recorrer la ruta de los 8 Wisps a tiempo y esquivar los rayos del Guardián en la arena.'
+    }
+  ],
+  tacticalTips: [
+    {
+      name: 'Entrar a la Boss Fight antes de Ronda 20',
+      mode: 'Solo / Dúo',
+      desc: 'Mantén las rondas bajas alimentando dragones uno a uno; la vida de los Panzers escala drásticamente a partir de Ronda 20+.'
+    },
+    {
+      name: 'Combo anti-Panzer (Arco Eléctrico + KRM-262 PaP)',
+      mode: 'Solo / Dúo',
+      desc: 'Dispara una flecha cargada del Relámpago a sus pies para levantarlo y vacía la escopeta mejorada en el núcleo amarillo del pecho.'
+    },
+    {
+      name: 'Regla de los 4 Pilares en la Arena',
+      mode: 'Solo / Dúo',
+      desc: 'Si el Guardián carga electricidad en el centro y tus Ragnarok DG-4 no están listos, cúbrete de inmediato tras un pilar de piedra.'
+    },
+    {
+      name: 'Partida Ranked en Solitario (1 Arco)',
+      mode: 'Solo',
+      desc: 'En Solo o partida Clasificada (Ranked) solo necesitas forjar 1 arco mejorado; si juegas Unranked la cripta exigirá los 4 arcos.'
     }
   ]
+}
+
+// Alias compatible con Pestaña 4 (DeBossTipsTab.vue)
+export const DE_TIPS_GUIDE = {
+  classicGums: DE_LOADOUT.classicGums,
+  megaGums: DE_LOADOUT.megaGums,
+  soloTips: DE_LOADOUT.tacticalTips
 }
 
 // Guías Colapsables Completas para la Pestaña 5: Mapa & Guías de Der Eisendrache

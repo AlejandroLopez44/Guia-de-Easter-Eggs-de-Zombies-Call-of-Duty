@@ -6,6 +6,7 @@ import { MAPS_REGISTRY, getMapById } from '@/data/mapsRegistry'
  * @typedef {import('@/types/hub').SquadPlayer} SquadPlayer
  * @typedef {import('@/types/hub').MapProgressState} MapProgressState
  * @typedef {import('@/types/hub').SyncPayload} SyncPayload
+ * @typedef {import('@/types/hub').SyncPreviewResult} SyncPreviewResult
  */
 
 const STORAGE_PREFIX = 'aether_hub_progress_'
@@ -227,6 +228,320 @@ function base64ToUtf8(b64) {
   return new TextDecoder().decode(bytes)
 }
 
+/**
+ * Construye un enlace completo compatible con Hash Router y GitHub Pages para compartir partida.
+ * @param {string} mapId
+ * @param {string} code
+ * @returns {string}
+ */
+export function buildSyncUrl(mapId, code) {
+  const cleanCode = String(code || '').trim()
+  if (typeof window === 'undefined') {
+    return `#/map/${mapId}?sync=${encodeURIComponent(cleanCode)}`
+  }
+  return `${window.location.origin}${window.location.pathname}#/map/${mapId}?sync=${encodeURIComponent(cleanCode)}`
+}
+
+/**
+ * Valida y normaliza de forma pura (sin efectos secundarios ni mutación de estado) un código `ATH1:` o JSON.
+ * @param {string} rawInput
+ * @param {string|null} [expectedMapId=null]
+ */
+function validateSyncCodePayload(rawInput, expectedMapId = null) {
+  const trimmed = String(rawInput || '').trim()
+  const expectedMeta = expectedMapId ? getMapById(expectedMapId) : null
+  const fallbackTotal = expectedMeta?.globalKeys?.length || 0
+
+  if (!trimmed) {
+    return {
+      ok: false,
+      error: 'Pega un código de sincronización válido.',
+      mapId: expectedMapId || undefined,
+      totalSteps: fallbackTotal,
+      rawCode: trimmed
+    }
+  }
+
+  let parsed
+  let headerMapId = null
+  try {
+    if (trimmed.startsWith('ATH1:')) {
+      const parts = trimmed.split(':')
+      headerMapId = parts[1]
+      const b64 = parts.slice(2).join(':').trim()
+      if (parts.length < 3 || !headerMapId || !b64) {
+        return {
+          ok: false,
+          error: 'Formato de código táctico ATH1 incompleto o truncado.',
+          mapId: expectedMapId || headerMapId || undefined,
+          totalSteps: fallbackTotal,
+          rawCode: trimmed
+        }
+      }
+      if (expectedMapId && headerMapId !== expectedMapId) {
+        const otherMap = getMapById(headerMapId)
+        return {
+          ok: false,
+          error: `Este código pertenece a "${otherMap?.name || headerMapId}", no a "${expectedMeta?.name || expectedMapId}".`,
+          mapId: headerMapId,
+          totalSteps: fallbackTotal,
+          rawCode: trimmed
+        }
+      }
+      parsed = JSON.parse(base64ToUtf8(b64))
+    } else {
+      parsed = JSON.parse(trimmed)
+    }
+  } catch {
+    return {
+      ok: false,
+      error: 'No se pudo decodificar el código. Verifica que esté copiado completo y sin cortes.',
+      mapId: expectedMapId || headerMapId || undefined,
+      totalSteps: fallbackTotal,
+      rawCode: trimmed
+    }
+  }
+
+  if (!isPlainObject(parsed)) {
+    return {
+      ok: false,
+      error: 'Estructura inválida: el código decodificado no es un objeto de progreso.',
+      mapId: expectedMapId || undefined,
+      totalSteps: fallbackTotal,
+      rawCode: trimmed
+    }
+  }
+
+  for (const ownKey of Object.getOwnPropertyNames(parsed)) {
+    if (FORBIDDEN_PROTO_KEYS.has(ownKey)) {
+      return {
+        ok: false,
+        error: 'Código rechazado por seguridad: contiene claves reservadas no permitidas.',
+        mapId: expectedMapId || undefined,
+        totalSteps: fallbackTotal,
+        rawCode: trimmed
+      }
+    }
+  }
+
+  if (parsed.v !== 1) {
+    return {
+      ok: false,
+      error: `Versión de código incompatible o no soportada (recibido v=${String(parsed.v ?? '?')}, se requiere v=1).`,
+      mapId: expectedMapId || undefined,
+      totalSteps: fallbackTotal,
+      rawCode: trimmed
+    }
+  }
+
+  const targetMapId = expectedMapId || (typeof parsed.m === 'string' ? parsed.m : '')
+  if (typeof parsed.m !== 'string' || !targetMapId || parsed.m !== targetMapId || (headerMapId && parsed.m !== headerMapId)) {
+    const otherMap = typeof parsed.m === 'string' ? getMapById(parsed.m) : null
+    return {
+      ok: false,
+      error: `Este código pertenece a "${otherMap?.name || parsed.m || 'otro mapa'}", no a "${expectedMeta?.name || targetMapId || 'este mapa'}".`,
+      mapId: typeof parsed.m === 'string' ? parsed.m : undefined,
+      totalSteps: fallbackTotal,
+      rawCode: trimmed
+    }
+  }
+
+  const targetMeta = getMapById(targetMapId)
+  if (!targetMeta || targetMeta.status !== 'available') {
+    return {
+      ok: false,
+      error: `El mapa "${targetMapId}" no está disponible actualmente en el Hub.`,
+      mapId: targetMapId,
+      totalSteps: fallbackTotal,
+      rawCode: trimmed
+    }
+  }
+
+  const def = buildDefaultState(targetMeta)
+  const totalSteps = targetMeta.globalKeys?.length || 0
+
+  // 1. Validar y acotar pc (1..4)
+  let nextPlayerCount = def.playerCount
+  if (parsed.pc !== undefined) {
+    if (typeof parsed.pc !== 'number' || !Number.isFinite(parsed.pc) || !Number.isInteger(parsed.pc)) {
+      return {
+        ok: false,
+        error: 'El número de jugadores (pc) del código es inválido.',
+        mapId: targetMapId,
+        totalSteps,
+        rawCode: trimmed
+      }
+    }
+    nextPlayerCount = Math.min(4, Math.max(1, parsed.pc))
+  }
+
+  // 2. Validar y sanitizar pl (nombres de jugadores)
+  let nextPlayerNames = PLAYER_PALETTE.map(pal => pal.defaultName)
+  if (parsed.pl !== undefined) {
+    if (!Array.isArray(parsed.pl) || parsed.pl.length > 8 || !parsed.pl.every(item => typeof item === 'string')) {
+      return {
+        ok: false,
+        error: 'La lista de jugadores (pl) está corrupta o tiene tipos inválidos.',
+        mapId: targetMapId,
+        totalSteps,
+        rawCode: trimmed
+      }
+    }
+    nextPlayerNames = PLAYER_PALETTE.map((pal, i) => {
+      const clean = (parsed.pl[i] || '').trim().slice(0, 16)
+      return clean || pal.defaultName
+    })
+  }
+
+  // 3. Validar c (arreglo de claves de progreso)
+  if (!Array.isArray(parsed.c) || parsed.c.length > 500) {
+    return {
+      ok: false,
+      error: 'La lista de objetivos marcados (c) falta o es inválida.',
+      mapId: targetMapId,
+      totalSteps,
+      rawCode: trimmed
+    }
+  }
+  const nextChecks = {}
+  for (const key of parsed.c) {
+    if (typeof key !== 'string') {
+      return {
+        ok: false,
+        error: 'La lista de objetivos marcados (c) contiene elementos no textuales.',
+        mapId: targetMapId,
+        totalSteps,
+        rawCode: trimmed
+      }
+    }
+    const cleanKey = key.trim()
+    if (!cleanKey || cleanKey.length > 64 || FORBIDDEN_PROTO_KEYS.has(cleanKey)) {
+      return {
+        ok: false,
+        error: 'La lista de objetivos marcados (c) contiene claves inválidas.',
+        mapId: targetMapId,
+        totalSteps,
+        rawCode: trimmed
+      }
+    }
+    nextChecks[cleanKey] = true
+  }
+
+  // 4. Validar a (objeto plano de asignaciones válidas 'p1'..'p4'|'all')
+  const nextAssignments = { ...def.assignments }
+  if (parsed.a !== undefined) {
+    if (!isPlainObject(parsed.a)) {
+      return {
+        ok: false,
+        error: 'El registro de asignaciones (a) tiene un formato inválido.',
+        mapId: targetMapId,
+        totalSteps,
+        rawCode: trimmed
+      }
+    }
+    for (const assignKey of Object.getOwnPropertyNames(parsed.a)) {
+      if (FORBIDDEN_PROTO_KEYS.has(assignKey) || !assignKey.trim() || assignKey.length > 64) {
+        return {
+          ok: false,
+          error: 'El registro de asignaciones (a) contiene claves no permitidas.',
+          mapId: targetMapId,
+          totalSteps,
+          rawCode: trimmed
+        }
+      }
+      const rawAssign = parsed.a[assignKey]
+      const normalizedAssign = rawAssign === 'both' ? 'all' : rawAssign
+      if (typeof normalizedAssign !== 'string' || !VALID_ASSIGNMENTS.has(normalizedAssign)) {
+        return {
+          ok: false,
+          error: `Asignación de jugador inválida en "${assignKey}".`,
+          mapId: targetMapId,
+          totalSteps,
+          rawCode: trimmed
+        }
+      }
+      nextAssignments[assignKey] = normalizedAssign
+    }
+  }
+
+  // 5. Validar y sanitizar x (objeto plano libre de contaminación de prototipo)
+  let nextExtra = cloneDeep(def.extra)
+  if (parsed.x !== undefined) {
+    if (!isPlainObject(parsed.x)) {
+      return {
+        ok: false,
+        error: 'El estado de herramientas y puzzles (x) tiene un formato inválido.',
+        mapId: targetMapId,
+        totalSteps,
+        rawCode: trimmed
+      }
+    }
+    const sanitizedExtra = sanitizeSafeJsonNode(parsed.x)
+    if (!sanitizedExtra.ok) {
+      return {
+        ok: false,
+        error: sanitizedExtra.error,
+        mapId: targetMapId,
+        totalSteps,
+        rawCode: trimmed
+      }
+    }
+    nextExtra = mergeExtra(def.extra, sanitizedExtra.value)
+  }
+
+  return {
+    ok: true,
+    mapId: targetMapId,
+    mapMeta: targetMeta,
+    totalSteps,
+    nextPlayerCount,
+    nextPlayerNames,
+    nextChecks,
+    nextAssignments,
+    nextExtra,
+    rawCode: trimmed
+  }
+}
+
+/**
+ * Inspecciona de forma pura un código `ATH1:` o JSON sin mutar ningún estado reactivo ni `localStorage`.
+ * @param {string} rawCode
+ * @param {string|null} [expectedMapId=null]
+ * @returns {SyncPreviewResult}
+ */
+export function previewProgressCode(rawCode, expectedMapId = null) {
+  const res = validateSyncCodePayload(rawCode, expectedMapId)
+  if (!res.ok) {
+    return {
+      valid: false,
+      error: res.error,
+      mapId: res.mapId,
+      checkedCount: 0,
+      totalSteps: res.totalSteps || 0,
+      pct: 0,
+      playerCount: 0,
+      players: [],
+      rawCode: res.rawCode
+    }
+  }
+
+  const globalKeys = res.mapMeta?.globalKeys || []
+  const totalSteps = globalKeys.length
+  const checkedCount = globalKeys.filter(k => !!res.nextChecks[k]).length
+  const pct = totalSteps ? Math.round((checkedCount / totalSteps) * 100) : 0
+
+  return {
+    valid: true,
+    mapId: res.mapId,
+    checkedCount,
+    totalSteps,
+    pct,
+    playerCount: res.nextPlayerCount,
+    players: res.nextPlayerNames.slice(0, res.nextPlayerCount),
+    rawCode: res.rawCode
+  }
+}
+
 export function useMapProgress(mapId) {
   const mapMeta = getMapById(mapId)
   const state = ensureStore(mapId)
@@ -369,141 +684,34 @@ export function useMapProgress(mapId) {
   }
 
   /**
+   * Previsualiza un código de sincronización para este mapa sin modificar el progreso local.
+   * @param {string} rawCode
+   * @returns {SyncPreviewResult}
+   */
+  function previewMapCode(rawCode) {
+    return previewProgressCode(rawCode, mapId)
+  }
+
+  /**
    * Valida defensivamente e importa un código `ATH1:` o JSON `SyncPayload` sin mutar
    * el estado reactivo si cualquier verificación falla.
    * @param {string} rawInput
    * @returns {{ ok: boolean, error?: string }}
    */
   function importProgressCode(rawInput) {
-    const trimmed = String(rawInput || '').trim()
-    if (!trimmed) {
-      return { ok: false, error: 'Pega un código de sincronización válido.' }
-    }
-
-    let parsed
-    try {
-      if (trimmed.startsWith('ATH1:')) {
-        const parts = trimmed.split(':')
-        const codeMapId = parts[1]
-        const b64 = parts.slice(2).join(':').trim()
-        if (parts.length < 3 || !codeMapId || !b64) {
-          return { ok: false, error: 'Formato de código táctico ATH1 incompleto o truncado.' }
-        }
-        if (codeMapId !== mapId) {
-          const otherMap = getMapById(codeMapId)
-          return {
-            ok: false,
-            error: `Este código pertenece a "${otherMap?.name || codeMapId}", no a "${mapMeta?.name || mapId}".`
-          }
-        }
-        parsed = JSON.parse(base64ToUtf8(b64))
-      } else {
-        parsed = JSON.parse(trimmed)
-      }
-    } catch {
-      return { ok: false, error: 'No se pudo decodificar el código. Verifica que esté copiado completo y sin cortes.' }
-    }
-
-    if (!isPlainObject(parsed)) {
-      return { ok: false, error: 'Estructura inválida: el código decodificado no es un objeto de progreso.' }
-    }
-
-    for (const ownKey of Object.getOwnPropertyNames(parsed)) {
-      if (FORBIDDEN_PROTO_KEYS.has(ownKey)) {
-        return { ok: false, error: 'Código rechazado por seguridad: contiene claves reservadas no permitidas.' }
-      }
-    }
-
-    if (parsed.v !== 1) {
-      return { ok: false, error: `Versión de código incompatible o no soportada (recibido v=${String(parsed.v ?? '?')}, se requiere v=1).` }
-    }
-
-    if (typeof parsed.m !== 'string' || parsed.m !== mapId) {
-      const otherMap = typeof parsed.m === 'string' ? getMapById(parsed.m) : null
-      return {
-        ok: false,
-        error: `Este código pertenece a "${otherMap?.name || parsed.m || 'otro mapa'}", no a "${mapMeta?.name || mapId}".`
-      }
-    }
-
-    // 1. Validar y acotar pc (1..4)
-    const def = buildDefaultState(mapMeta)
-    let nextPlayerCount = def.playerCount
-    if (parsed.pc !== undefined) {
-      if (typeof parsed.pc !== 'number' || !Number.isFinite(parsed.pc) || !Number.isInteger(parsed.pc)) {
-        return { ok: false, error: 'El número de jugadores (pc) del código es inválido.' }
-      }
-      nextPlayerCount = Math.min(4, Math.max(1, parsed.pc))
-    }
-
-    // 2. Validar y sanitizar pl (nombres de jugadores)
-    let nextPlayerNames = PLAYER_PALETTE.map(pal => pal.defaultName)
-    if (parsed.pl !== undefined) {
-      if (!Array.isArray(parsed.pl) || parsed.pl.length > 8 || !parsed.pl.every(item => typeof item === 'string')) {
-        return { ok: false, error: 'La lista de jugadores (pl) está corrupta o tiene tipos inválidos.' }
-      }
-      nextPlayerNames = PLAYER_PALETTE.map((pal, i) => {
-        const clean = (parsed.pl[i] || '').trim().slice(0, 16)
-        return clean || pal.defaultName
-      })
-    }
-
-    // 3. Validar c (arreglo de claves de progreso)
-    if (!Array.isArray(parsed.c) || parsed.c.length > 500) {
-      return { ok: false, error: 'La lista de objetivos marcados (c) falta o es inválida.' }
-    }
-    const nextChecks = {}
-    for (const key of parsed.c) {
-      if (typeof key !== 'string') {
-        return { ok: false, error: 'La lista de objetivos marcados (c) contiene elementos no textuales.' }
-      }
-      const cleanKey = key.trim()
-      if (!cleanKey || cleanKey.length > 64 || FORBIDDEN_PROTO_KEYS.has(cleanKey)) {
-        return { ok: false, error: 'La lista de objetivos marcados (c) contiene claves inválidas.' }
-      }
-      nextChecks[cleanKey] = true
-    }
-
-    // 4. Validar a (objeto plano de asignaciones válidas 'p1'..'p4'|'all')
-    const nextAssignments = { ...def.assignments }
-    if (parsed.a !== undefined) {
-      if (!isPlainObject(parsed.a)) {
-        return { ok: false, error: 'El registro de asignaciones (a) tiene un formato inválido.' }
-      }
-      for (const assignKey of Object.getOwnPropertyNames(parsed.a)) {
-        if (FORBIDDEN_PROTO_KEYS.has(assignKey) || !assignKey.trim() || assignKey.length > 64) {
-          return { ok: false, error: 'El registro de asignaciones (a) contiene claves no permitidas.' }
-        }
-        const rawAssign = parsed.a[assignKey]
-        const normalizedAssign = rawAssign === 'both' ? 'all' : rawAssign
-        if (typeof normalizedAssign !== 'string' || !VALID_ASSIGNMENTS.has(normalizedAssign)) {
-          return { ok: false, error: `Asignación de jugador inválida en "${assignKey}".` }
-        }
-        nextAssignments[assignKey] = normalizedAssign
-      }
-    }
-
-    // 5. Validar y sanitizar x (objeto plano libre de contaminación de prototipo)
-    let nextExtra = cloneDeep(def.extra)
-    if (parsed.x !== undefined) {
-      if (!isPlainObject(parsed.x)) {
-        return { ok: false, error: 'El estado de herramientas y puzzles (x) tiene un formato inválido.' }
-      }
-      const sanitizedExtra = sanitizeSafeJsonNode(parsed.x)
-      if (!sanitizedExtra.ok) {
-        return { ok: false, error: sanitizedExtra.error }
-      }
-      nextExtra = mergeExtra(def.extra, sanitizedExtra.value)
+    const res = validateSyncCodePayload(rawInput, mapId)
+    if (!res.ok) {
+      return { ok: false, error: res.error }
     }
 
     // Mutación atómica una vez superadas todas las validaciones
-    state.playerCount = nextPlayerCount
+    state.playerCount = res.nextPlayerCount
     PLAYER_PALETTE.forEach((_, i) => {
-      state.players[i].name = nextPlayerNames[i]
+      state.players[i].name = res.nextPlayerNames[i]
     })
-    state.checks = nextChecks
-    state.assignments = nextAssignments
-    state.extra = nextExtra
+    state.checks = res.nextChecks
+    state.assignments = res.nextAssignments
+    state.extra = res.nextExtra
 
     return { ok: true }
   }
@@ -523,6 +731,8 @@ export function useMapProgress(mapId) {
     cycleAssignment,
     resetMapProgress,
     exportProgressCode,
+    previewProgressCode: previewMapCode,
+    buildSyncUrl: code => buildSyncUrl(mapId, code ?? exportProgressCode()),
     importProgressCode
   }
 }

@@ -350,3 +350,93 @@ export const ORIGINS_GUIDES = [
     body: 'Cuando suene la alarma de Templarios, vayan rápido al generador atacado (si lo apagan pierden electricidad de esa zona y Pack-a-Punch). Un solo disparo cargado del Bastón de Hielo o Fuego limpia a todos los Templarios sin gastar balas.'
   }
 ]
+
+// Configuración estructurada de Loadout, GobbleGums y Perks para Origins
+/** @type {import('@/types/hub').MapLoadoutConfig} */
+export const ORIGINS_LOADOUT = {
+  title: 'Loadout Táctico y GobbleGums — Origins',
+  subtitle: 'Equipamiento recomendado para las trincheras de 1918, Panzers de Ronda 8 y el Crazy Place.',
+  classicGums: [
+    {
+      name: 'Antítesis Alquímica (Alchemical Antithesis)',
+      mode: 'Solo / Dúo',
+      desc: 'Munición virtualmente infinita para los 4 Bastones Elementales durante las 100 bajas finales en el Crazy Place y la horda de Panzers.'
+    },
+    {
+      name: 'A Plena Vista (In Plain Sight)',
+      mode: 'Solo / Dúo',
+      desc: '10s de invisibilidad total (2 cargas) para girar diales, meter bastones en los robots, lanzar el G-Strike al sello o revivir.'
+    },
+    {
+      name: 'Siempre en Movimiento (Anywhere But Here!)',
+      mode: 'Solo',
+      desc: 'Escape inmediato si quedas atrapado en el barro, dentro del pie de un robot o en los pasillos estrechos de la Excavación.'
+    }
+  ],
+  megaGums: [
+    {
+      name: 'Giro de Compras (Shopping Free) / Crédito Extra (Extra Credit)',
+      mode: 'Solo / Dúo',
+      desc: 'Abre Tierra de Nadie, Excavación e Iglesia en Rondas 1–3 para aprovechar la primera ronda de nieve del Bastón de Hielo.'
+    },
+    {
+      name: 'Adicto a las Ventajas (Perkaholic) / Soda Fountain',
+      mode: 'Solo / Dúo',
+      desc: 'Otorga los 9 Perks del mapa (incluyendo Electric Cherry, PHD Widow y Stamin-Up) sin depender del RNG del Wunderfizz.'
+    },
+    {
+      name: 'Cerca de la Muerte (Near Death Experience) / Automedicación',
+      mode: 'Solo / Dúo',
+      desc: 'Seguro anticaídas conservando todos tus Perks durante el Paso 4 (horda de Panzers en Gen 5) o el cierre en el Crazy Place.'
+    },
+    {
+      name: 'Ojos Inactivos (Idle Eyes)',
+      mode: 'Dúo',
+      desc: '3 activaciones de 30s que congelan el mapa entero: perfecto para alinear los 4 anillos de la Excavación o romper el sello sin riesgo.'
+    }
+  ],
+  priorityPerks: [
+    {
+      name: 'Juggernog',
+      badge: 'Generador 4',
+      desc: 'Prioridad #1 antes de Ronda 8 para sobrevivir al gancho y lanzallamas del primer Panzer Soldat y a las trincheras cerradas.'
+    },
+    {
+      name: 'Stamin-Up',
+      badge: 'Generador 5',
+      desc: 'Imprescindible en Origins para atravesar el barro a velocidad segura, alcanzar huellas de robots y hacer el recorrido del tanque.'
+    },
+    {
+      name: 'Quick Revive',
+      mode: 'Solo / Dúo',
+      desc: 'En Gen 1 (Spawn): auto-reanimación temprana en Solo y rescate veloz bajo cobertura de bastón cargado en Dúo.'
+    },
+    {
+      name: 'Speed Cola',
+      badge: 'Generador 3 / Wunderfizz',
+      desc: 'Reduce a la mitad la recarga de los Bastones Elementales, la MP40/STG-44 y el armado de escudos.'
+    }
+  ],
+  tacticalTips: [
+    {
+      name: 'Panzer Soldat de Ronda 8: Bastón o MP40 al Visor',
+      mode: 'Solo / Dúo',
+      desc: 'Llega a Ronda 8 con Bastón de Hielo/Viento o MP40 + Juggernog. Lleva el Escudo en la espalda y dispara al núcleo amarillo/visor en Tierra de Nadie.'
+    },
+    {
+      name: 'Reparto 2+2 de Bastones y Pasos de Robots',
+      mode: 'Dúo',
+      desc: 'J1 gestiona Hielo + Rayo y vigila Thor/Freya; J2 gestiona Fuego + Viento y vigila Odín/Botón Rojo en Paso 3 (Rain Fire) para ahorrar rondas.'
+    },
+    {
+      name: 'Protección de los 6 Generadores (Templarios)',
+      mode: 'Solo / Dúo',
+      desc: 'No dejes que los Templarios apaguen generadores o bloquearás Pack-a-Punch y el Paso 2. Un tiro cargado de Hielo o Fuego limpia el ataque.'
+    },
+    {
+      name: 'Timing del Botón Rojo + G-Strike en Solo',
+      mode: 'Solo',
+      desc: 'En Solo espera el pie iluminado de Odín (centro), pulsa el botón rojo al entrar y lanza el G-Strike al sello exterior de Gen 5 apenas aterrices.'
+    }
+  ]
+}

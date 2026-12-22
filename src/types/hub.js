@@ -152,4 +152,35 @@
  * @property {Record<string, any>} x - Objeto `extra` con estado de herramientas y puzzles.
  */
 
+/**
+ * @typedef {Object} SyncPreviewResult
+ * @property {boolean} valid - Indica si el código superó todas las validaciones defensivas.
+ * @property {string} [error] - Mensaje de error en español cuando `valid` es `false`.
+ * @property {string} [mapId] - Identificador del mapa validado.
+ * @property {number} checkedCount - Cantidad de pasos globales marcados en el código entrante.
+ * @property {number} totalSteps - Total de pasos globales registrados en el mapa.
+ * @property {number} pct - Porcentaje global completado (`0..100`).
+ * @property {number} playerCount - Cantidad de jugadores activos (`1..4`).
+ * @property {string[]} players - Nombres sanitizados de la escuadra activa.
+ * @property {string} rawCode - Cadena original inspeccionada.
+ */
+
+/**
+ * @typedef {Object} LoadoutEntry
+ * @property {string} name - Nombre del GobbleGum, Perk o consejo táctico.
+ * @property {string} desc - Explicación práctica y concisa para lectura rápida en ronda.
+ * @property {'Solo'|'Dúo'|'Solo / Dúo'|'Escuadra'} [mode] - Etiqueta opcional de modalidad recomendada.
+ * @property {string} [badge] - Etiqueta corta opcional (ej. 'Slot 1', 'Ronda 8').
+ */
+
+/**
+ * @typedef {Object} MapLoadoutConfig
+ * @property {string} [title] - Título opcional del modal de equipamiento táctico.
+ * @property {string} [subtitle] - Subtítulo opcional contextualizado al mapa.
+ * @property {LoadoutEntry[]} classicGums - Selección de GobbleGums Clásicos recomendados.
+ * @property {LoadoutEntry[]} megaGums - Selección de GobbleGums Mega opcionales de alto impacto.
+ * @property {LoadoutEntry[]} priorityPerks - Orden sugerido de ventajas (Perks) prioritarias.
+ * @property {LoadoutEntry[]} tacticalTips - Consejos clave de supervivencia con etiquetas Solo/Dúo.
+ */
+
 export {}

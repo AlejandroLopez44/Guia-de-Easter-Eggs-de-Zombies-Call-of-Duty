@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { registerActiveMapViewer } from '@/composables/useMapShortcuts'
 import MapFilterBar from './mapViewer/MapFilterBar.vue'
 import MapSvgStage from './mapViewer/MapSvgStage.vue'
 import MapMarkerPanel from './mapViewer/MapMarkerPanel.vue'
@@ -119,18 +120,40 @@ const resolvedBgImage = computed(() =>
 )
 
 const selectedMarker = computed(() => {
-  if (selectedMarkerId.value) {
-    const found = visibleMarkers.value.find(m => m.id === selectedMarkerId.value)
-    if (found) return found
-  }
-  return visibleMarkers.value[0] || null
+  if (!selectedMarkerId.value) return null
+  return visibleMarkers.value.find(m => m.id === selectedMarkerId.value) || null
 })
 
 watch(visibleMarkers, list => {
-  if (list.length && (!selectedMarkerId.value || !list.some(m => m.id === selectedMarkerId.value))) {
+  if (!list.length) {
+    selectedMarkerId.value = null
+    return
+  }
+  if (!selectedMarkerId.value || !list.some(m => m.id === selectedMarkerId.value)) {
     selectedMarkerId.value = list[0].id
   }
 }, { immediate: true })
+
+function resetView() {
+  stageRef.value?.resetView()
+}
+
+function clearSelection() {
+  const hadSelection = Boolean(selectedMarkerId.value)
+  selectedMarkerId.value = null
+  stageRef.value?.clearHover?.()
+  return hadSelection
+}
+
+defineExpose({ resetView, clearSelection })
+
+let unregisterViewer = null
+onMounted(() => {
+  unregisterViewer = registerActiveMapViewer({ resetView, clearSelection })
+})
+onBeforeUnmount(() => {
+  unregisterViewer?.()
+})
 
 function selectLevel(lvlId) {
   activeLevelId.value = lvlId

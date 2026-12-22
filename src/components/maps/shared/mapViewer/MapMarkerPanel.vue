@@ -74,6 +74,13 @@ function isMarkerChecked(marker) {
       </button>
     </div>
 
+    <div
+      v-else
+      class="rounded-2xl bg-obsidian/80 border border-dashed border-white/15 p-3.5 text-xs text-neutral-400 leading-relaxed"
+    >
+      Ningún pin seleccionado. Haz clic sobre cualquier marcador del plano o de la lista inferior para inspeccionar su ubicación exacta.
+    </div>
+
     <!-- Índice rápido de puntos visibles en esta capa -->
     <div class="rounded-2xl bg-obsidian/80 border border-white/10 p-3.5 space-y-2">
       <div class="flex items-center justify-between text-xs">

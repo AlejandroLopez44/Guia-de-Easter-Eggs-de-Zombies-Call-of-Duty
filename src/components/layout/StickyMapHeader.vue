@@ -5,11 +5,20 @@ import {
   Users,
   Share2,
   RotateCcw,
-  Compass
+  Compass,
+  Sparkles,
+  Keyboard
 } from '@lucide/vue'
 import { useMapProgress } from '@/composables/useMapProgress'
+import { useUrlSyncImport } from '@/composables/useUrlSyncImport'
+import { useMapShortcuts } from '@/composables/useMapShortcuts'
+import GobbleGumLoadoutModal from '@/components/maps/shared/GobbleGumLoadoutModal.vue'
 import SyncProgressModal from './SyncProgressModal.vue'
+import IncomingSyncModal from './IncomingSyncModal.vue'
 import ResetMapModal from './ResetMapModal.vue'
+import KeyboardShortcutsModal from './KeyboardShortcutsModal.vue'
+
+/** @typedef {import('@/types/hub').MapLoadoutConfig} MapLoadoutConfig */
 
 const props = defineProps({
   mapId: {
@@ -19,6 +28,11 @@ const props = defineProps({
   activeTab: {
     type: String,
     required: true
+  },
+  /** @type {import('vue').PropType<MapLoadoutConfig|null>} */
+  loadout: {
+    type: Object,
+    default: null
   }
 })
 
@@ -35,8 +49,18 @@ const {
   resetMapProgress
 } = useMapProgress(props.mapId)
 
+const {
+  showIncomingSyncModal,
+  incomingPreview,
+  localSnapshot,
+  confirmIncomingSync,
+  dismissIncomingSync
+} = useUrlSyncImport(props.mapId)
+
+const showLoadoutModal = ref(false)
 const showSyncModal = ref(false)
 const showResetModal = ref(false)
+const showShortcutsModal = ref(false)
 const showPlayersDrawer = ref(false)
 
 function resolveTabIcon(icon) {
@@ -47,8 +71,9 @@ function resolveTabIcon(icon) {
 }
 
 const tabsWithProgress = computed(() =>
-  (mapMeta?.tabs || []).map(tab => ({
+  (mapMeta?.tabs || []).map((tab, index) => ({
     ...tab,
+    shortcutNumber: index < 5 ? index + 1 : null,
     iconComp: resolveTabIcon(tab.icon),
     progress: getTabProgress(tab.id)
   }))
@@ -63,6 +88,55 @@ function handleTabClick(tabId) {
   emit('select-tab', tabId)
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
+
+function hasBlockingModal() {
+  return Boolean(
+    showIncomingSyncModal.value ||
+    showLoadoutModal.value ||
+    showSyncModal.value ||
+    showResetModal.value ||
+    showShortcutsModal.value
+  )
+}
+
+function closeTopOverlay() {
+  if (showIncomingSyncModal.value) {
+    dismissIncomingSync()
+    return true
+  }
+  if (showShortcutsModal.value) {
+    showShortcutsModal.value = false
+    return true
+  }
+  if (showLoadoutModal.value) {
+    showLoadoutModal.value = false
+    return true
+  }
+  if (showSyncModal.value) {
+    showSyncModal.value = false
+    return true
+  }
+  if (showResetModal.value) {
+    showResetModal.value = false
+    return true
+  }
+  if (showPlayersDrawer.value) {
+    showPlayersDrawer.value = false
+    return true
+  }
+  return false
+}
+
+useMapShortcuts({
+  getTabs: () => mapMeta?.tabs || [],
+  onSelectTab: handleTabClick,
+  hasBlockingModal,
+  isShortcutsOpen: () => showShortcutsModal.value,
+  toggleShortcuts: () => {
+    showShortcutsModal.value = !showShortcutsModal.value
+  },
+  closeTopOverlay
+})
 </script>
 
 <template>
@@ -166,18 +240,42 @@ function handleTabClick(tabId) {
             <span class="hidden sm:inline text-neutral-400">Escuadra</span>
           </button>
 
-          <!-- Slot opcional -->
+          <!-- Botón unificado de Loadout / Chicles -->
+          <button
+            v-if="loadout"
+            type="button"
+            title="Ver Loadout recomendado, GobbleGums, Perks y consejos Solo/Dúo"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bo3/15 hover:bg-bo3/25 text-bo3-light border border-bo3/45 transition active:scale-95"
+            @click="showLoadoutModal = true"
+          >
+            <Sparkles class="w-3.5 h-3.5 text-bo3-hover" />
+            <span class="hidden sm:inline">Loadout / Chicles</span>
+          </button>
+
+          <!-- Slot opcional para acciones adicionales específicas -->
           <slot name="extra-actions" />
 
           <!-- Exportar / Importar progreso -->
           <button
             type="button"
-            title="Exportar o importar progreso (Sincronización Dúo/PC)"
+            title="Compartir enlace de partida o código ATH1 (Sincronización Dúo/PC)"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-bunker hover:bg-bunkerHover text-neutral-300 hover:text-bo3-light border border-white/10 hover:border-bo3/50 transition active:scale-95"
             @click="showSyncModal = true"
           >
             <Share2 class="w-3.5 h-3.5 text-bo3-hover" />
             <span class="hidden sm:inline">Sync</span>
+          </button>
+
+          <!-- Atajos de teclado para segundo monitor (Escritorio lg+) -->
+          <button
+            type="button"
+            title="Atajos de teclado para segundo monitor (?)"
+            aria-label="Atajos de teclado"
+            class="hidden lg:inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-mono font-semibold bg-bunker hover:bg-bunkerHover text-neutral-300 hover:text-bo3-light border border-white/10 hover:border-bo3/50 transition active:scale-95"
+            @click="showShortcutsModal = true"
+          >
+            <Keyboard class="w-3.5 h-3.5 text-bo3-hover" />
+            <span class="text-[11px] text-neutral-400">?</span>
           </button>
 
           <!-- Reiniciar solo este mapa -->
@@ -246,6 +344,15 @@ function handleTabClick(tabId) {
             : 'bg-bunker/90 text-neutral-400 border-white/10 hover:text-white hover:border-white/25'"
           @click="handleTabClick(tab.id)"
         >
+          <kbd
+            v-if="tab.shortcutNumber"
+            class="hidden lg:inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded text-[10px] font-mono font-bold border"
+            :class="activeTab === tab.id
+              ? 'bg-black/60 text-bo3-light border-bo3/45'
+              : 'bg-obsidian/90 text-neutral-500 border-white/10'"
+          >
+            {{ tab.shortcutNumber }}
+          </kbd>
           <component :is="tab.iconComp" class="w-4 h-4 shrink-0" :class="activeTab === tab.id ? 'text-bo3-hover' : ''" />
           <span>{{ tab.label }}</span>
           <span
@@ -263,11 +370,30 @@ function handleTabClick(tabId) {
       </nav>
     </div>
 
-    <!-- Modales de Sincronización y Reinicio -->
+    <!-- Modales de Equipamiento, Sincronización, URL Entrante, Atajos y Reinicio -->
+    <GobbleGumLoadoutModal
+      :open="showLoadoutModal"
+      :map-name="mapMeta?.name"
+      :loadout="loadout"
+      @close="showLoadoutModal = false"
+    />
     <SyncProgressModal
       :open="showSyncModal"
       :map-id="mapId"
       @close="showSyncModal = false"
+    />
+    <IncomingSyncModal
+      :open="showIncomingSyncModal"
+      :map-name="mapMeta?.name"
+      :preview="incomingPreview"
+      :local-snapshot="localSnapshot"
+      @confirm="confirmIncomingSync"
+      @dismiss="dismissIncomingSync"
+    />
+    <KeyboardShortcutsModal
+      :open="showShortcutsModal"
+      :map-name="mapMeta?.name"
+      @close="showShortcutsModal = false"
     />
     <ResetMapModal
       :open="showResetModal"

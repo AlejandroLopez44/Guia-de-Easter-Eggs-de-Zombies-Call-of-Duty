@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick } from 'vue'
+import { ORIGINS_LOADOUT } from '@/data/maps/origins/originsData'
 import { useMapProgress } from '@/composables/useMapProgress'
 import StickyMapHeader from '@/components/layout/StickyMapHeader.vue'
 import OriginsRouteTab from './OriginsRouteTab.vue'
@@ -49,6 +50,7 @@ async function handleJump({ tab, el, staff, guide, mapCategory, mapLevel }) {
     <StickyMapHeader
       map-id="origins"
       :active-tab="activeTab"
+      :loadout="ORIGINS_LOADOUT"
       @select-tab="setActiveTab"
     />
 

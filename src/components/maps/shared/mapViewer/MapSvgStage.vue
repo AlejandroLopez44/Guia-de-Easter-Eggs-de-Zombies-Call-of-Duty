@@ -88,7 +88,11 @@ const {
   onPointerUp
 } = useSvgPanZoom(svgEl, baseCameraComputed, canvasWidthComputed)
 
-defineExpose({ resetView })
+function clearHover() {
+  hoveredMarker.value = null
+}
+
+defineExpose({ resetView, clearHover })
 
 const devPointerCoords = isDev ? ref(null) : null
 const devCopiedSnippet = isDev ? ref('') : null
